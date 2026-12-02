@@ -1,0 +1,317 @@
+<div class="borrowing-list-page" dir="rtl">
+
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-text">
+      <h1 class="page-title">
+        <span>إدارة الاستعارات وعمليات الإرجاع</span>
+        <i class="bi bi-arrow-left-right text-accent ms-2"></i>
+      </h1>
+      <p class="page-subtitle">متابعة طلبات الأعضاء، تسليم الكتب، تسجيل الإرجاع، واحتساب الغرامات آلياً</p>
+    </div>
+
+    <div class="header-actions">
+      <button (click)="loadBorrowings()" class="btn-refresh" title="تحديث البيانات">
+        <i class="bi bi-arrow-clockwise ms-1"></i>
+        <span>تحديث</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter & Search Toolbar -->
+  <div class="toolbar-card">
+    <!-- Tabs Row -->
+    <div class="tabs-row">
+      <button (click)="selectedTab.set('all')" class="tab-btn" [class.active]="selectedTab() === 'all'">
+        جميع العمليات ({{ allBorrowings().length }})
+      </button>
+
+      <button (click)="selectedTab.set('pending')" class="tab-btn tab-warning" [class.active]="selectedTab() === 'pending'">
+        طلبات معلقة
+        <span class="tab-badge" *ngIf="pendingCount() > 0">{{ pendingCount() }}</span>
+      </button>
+
+      <button (click)="selectedTab.set('borrowed')" class="tab-btn" [class.active]="selectedTab() === 'borrowed'">
+        مستعارة حالياً ({{ activeCount() }})
+      </button>
+
+      <button (click)="selectedTab.set('overdue')" class="tab-btn tab-danger" [class.active]="selectedTab() === 'overdue'">
+        متأخرة عن الموعد
+        <span class="tab-badge badge-red" *ngIf="overdueCount() > 0">{{ overdueCount() }}</span>
+      </button>
+
+      <button (click)="selectedTab.set('returned')" class="tab-btn tab-success" [class.active]="selectedTab() === 'returned'">
+        تم إرجاعها ({{ returnedCount() }})
+      </button>
+    </div>
+
+    <!-- Search Box -->
+    <div class="search-box">
+      <i class="bi bi-search search-icon"></i>
+      <input
+        type="text"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event)"
+        placeholder="ابحث باسم المستعير، عنوان الكتاب، أو الرقم المعياري..."
+        class="search-input"
+      />
+      @if (searchTerm()) {
+        <button (click)="searchTerm.set('')" class="btn-clear"><i class="bi bi-x-lg"></i></button>
+      }
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>جارٍ تحميل بيانات الاستعارات...</p>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!loading() && filteredBorrowings().length === 0) {
+    <div class="empty-state">
+      <i class="bi bi-journal-x empty-icon text-muted"></i>
+      <h3>لا توجد سجلات مطابقة</h3>
+      <p>لم يتم العثور على أي عمليات إعارة في هذا القسم أو تطابق كلمات البحث.</p>
+    </div>
+  }
+
+  <!-- Borrowings Table -->
+  @if (!loading() && filteredBorrowings().length > 0) {
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>الكتاب</th>
+              <th>المستعير</th>
+              <th>تاريخ الطلب</th>
+              <th>موعد الاستحقاق</th>
+              <th>الحالة</th>
+              <th>الغرامة</th>
+              <th>الإجراءات الإدارية</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of filteredBorrowings(); track item.borrowingId) {
+              <tr [class.row-overdue]="item.status === 'Overdue'">
+                <td class="font-bold text-muted">{{ item.borrowingId }}</td>
+
+                <!-- Book -->
+                <td>
+                  <div class="book-cell">
+                    <span class="book-title-cell font-bold">{{ item.bookTitle }}</span>
+                    <span class="book-sub-cell">ISBN: {{ item.bookIsbn || '—' }}</span>
+                  </div>
+                </td>
+
+                <!-- Member -->
+                <td>
+                  <span class="member-name">{{ item.memberName || ('عضو #' + item.memberId) }}</span>
+                </td>
+
+                <!-- Request Date -->
+                <td>{{ item.requestDate | date:'yyyy/MM/dd' }}</td>
+
+                <!-- Due Date -->
+                <td>
+                  @if (item.dueDate) {
+                    <span [class.text-danger]="item.status === 'Overdue'" [class.font-bold]="item.status === 'Overdue'">
+                      {{ item.dueDate | date:'yyyy/MM/dd' }}
+                      @if (item.status === 'Overdue') {
+                        <span class="badge-overdue"><i class="bi bi-exclamation-circle ms-1"></i> متأخر</span>
+                      }
+                    </span>
+                  } @else {
+                    <span>—</span>
+                  }
+                </td>
+
+                <!-- Status Badge -->
+                <td>
+                  <span class="status-badge" [ngClass]="getStatusBadgeClass(item.status)">
+                    {{ getStatusArabic(item.status) }}
+                  </span>
+                </td>
+
+                <!-- Fine Amount -->
+                <td>
+                  @if (item.fineAmount > 0) {
+                    <span class="fine-amount font-bold text-danger">{{ item.fineAmount }} د.أ</span>
+                    @if (item.finePaid) {
+                      <span class="badge-paid ms-1">مدفوعة <i class="bi bi-check2"></i></span>
+                    }
+                  } @else {
+                    <span class="text-muted">—</span>
+                  }
+                </td>
+
+                <!-- Actions depending on status -->
+                <td>
+                  <div class="actions-wrapper">
+
+                    <!-- If Pending: Approve or Reject -->
+                    @if (item.status === 'Pending') {
+                      <button (click)="approveRequest(item)" class="btn-action btn-approve" title="موافقة على الطلب">
+                        <i class="bi bi-check-lg ms-1"></i>
+                        <span>موافقة</span>
+                      </button>
+                      <button (click)="openRejectModal(item)" class="btn-action btn-reject" title="رفض الطلب">
+                        <i class="bi bi-x-lg ms-1"></i>
+                        <span>رفض</span>
+                      </button>
+                    }
+
+                    <!-- If Approved: Hand out to member -->
+                    @if (item.status === 'Approved') {
+                      <button (click)="handOutBook(item)" class="btn-action btn-handout" title="تسليم الكتاب للعضو">
+                        <i class="bi bi-box-arrow-right ms-1"></i>
+                        <span>تسليم الكتاب</span>
+                      </button>
+                    }
+
+                    <!-- If Borrowed or Overdue: Record Return (Requirement 8) -->
+                    @if (item.status === 'Borrowed' || item.status === 'Overdue') {
+                      <button (click)="openReturnModal(item)" class="btn-action btn-return" title="تسجيل إرجاع الكتاب واستلامه">
+                        <i class="bi bi-arrow-return-right ms-1"></i>
+                        <span>تسجيل الإرجاع</span>
+                      </button>
+                    }
+
+                    <!-- If Returned -->
+                    @if (item.status === 'Returned') {
+                      <span class="text-success font-bold text-sm">
+                        <i class="bi bi-check-circle-fill ms-1"></i> مكتمل
+                      </span>
+                    }
+
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Record Return Modal (Requirement 8) -->
+  @if (showReturnModal(); as item) {
+    <div class="modal-overlay" (click)="showReturnModal.set(false)">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3 class="modal-title">
+            <i class="bi bi-arrow-return-right text-primary ms-1"></i>
+            <span>تسجيل إرجاع كتاب للمكتبة</span>
+          </h3>
+          <button (click)="showReturnModal.set(false)" class="btn-close"><i class="bi bi-x-lg"></i></button>
+        </div>
+
+        @if (selectedItem(); as b) {
+          <div class="modal-body">
+            <div class="return-summary-box">
+              <div class="summary-line">
+                <span class="line-label">الكتاب:</span>
+                <span class="line-val font-bold">{{ b.bookTitle }}</span>
+              </div>
+              <div class="summary-line">
+                <span class="line-label">المستعير:</span>
+                <span class="line-val">{{ b.memberName }}</span>
+              </div>
+              <div class="summary-line">
+                <span class="line-label">موعد الإرجاع المقرر:</span>
+                <span class="line-val" [class.text-danger]="b.status === 'Overdue'">
+                  {{ b.dueDate | date:'yyyy/MM/dd' }}
+                  @if (b.status === 'Overdue') {
+                    <span class="badge-overdue ms-1">متأخر عن الموعد!</span>
+                  }
+                </span>
+              </div>
+
+              @if (b.fineAmount > 0) {
+                <div class="summary-line fine-alert-line">
+                  <span class="line-label text-danger font-bold">الغرامة المترتبة على التأخير:</span>
+                  <span class="line-val text-danger font-bold">{{ b.fineAmount }} د.أ</span>
+                </div>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">ملاحظات حالة النسخة المستلمة (اختياري):</label>
+              <textarea
+                [(ngModel)]="actionNotes"
+                class="form-textarea"
+                rows="3"
+                placeholder="مثال: تم استلام النسخة بحالة ممتازة ودون أضرار..."
+              ></textarea>
+            </div>
+
+            <p class="modal-info-note">
+              <i class="bi bi-info-circle ms-1"></i>
+              تأكيد الإرجاع سيقوم بتحديث عدد النسخ المتوفرة لهذا الكتاب في قاعدة البيانات آلياً، وتحديث حالة السجل إلى "تم الإرجاع".
+            </p>
+          </div>
+        }
+
+        <div class="modal-footer">
+          <button (click)="showReturnModal.set(false)" class="btn-cancel" [disabled]="submitting()">إلغاء</button>
+          <button (click)="confirmReturn()" class="btn-confirm-return" [disabled]="submitting()">
+            @if (submitting()) {
+              <span>جارٍ المعالجة...</span>
+            } @else {
+              <i class="bi bi-check2 ms-1"></i>
+              <span>تأكيد استلام الكتاب وإرجاعه</span>
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Reject Modal -->
+  @if (showRejectModal()) {
+    <div class="modal-overlay" (click)="showRejectModal.set(false)">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3 class="modal-title text-danger">
+            <i class="bi bi-x-circle ms-1"></i>
+            <span>رفض طلب الاستعارة</span>
+          </h3>
+          <button (click)="showRejectModal.set(false)" class="btn-close"><i class="bi bi-x-lg"></i></button>
+        </div>
+
+        @if (selectedItem(); as b) {
+          <div class="modal-body">
+            <p>أنت على وشك رفض طلب استعارة <strong>"{{ b.bookTitle }}"</strong> للعضو <strong>"{{ b.memberName }}"</strong>.</p>
+
+            <div class="form-group">
+              <label class="form-label">سبب الرفض (ليظهر للعضو):</label>
+              <textarea
+                [(ngModel)]="actionNotes"
+                class="form-textarea"
+                rows="3"
+                placeholder="مثال: تجاوز الحد الأقصى للاستعارات أو وجود غرامات غير مسددة..."
+              ></textarea>
+            </div>
+          </div>
+        }
+
+        <div class="modal-footer">
+          <button (click)="showRejectModal.set(false)" class="btn-cancel" [disabled]="submitting()">إلغاء</button>
+          <button (click)="confirmReject()" class="btn-confirm-reject" [disabled]="submitting()">
+            @if (submitting()) {
+              <span>جارٍ الرفض...</span>
+            } @else {
+              <i class="bi bi-x-lg ms-1"></i>
+              <span>تأكيد الرفض</span>
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

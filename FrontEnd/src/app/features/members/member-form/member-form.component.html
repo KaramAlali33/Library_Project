@@ -1,0 +1,116 @@
+<div class="crud-form-page" dir="rtl">
+
+  <div class="form-container">
+    <div class="form-header">
+      <div class="header-text">
+        <h1 class="page-title">
+          <span>{{ isEditMode() ? 'تعديل بيانات العضو' : 'تسجيل عضو جديد' }}</span>
+          <i class="bi" [class.bi-pencil]="isEditMode()" [class.bi-person-plus]="!isEditMode()"></i>
+        </h1>
+        <p class="page-subtitle">إدخال المعلومات الشخصية ومعلومات الاتصال وحالة العضوية</p>
+      </div>
+
+      <a routerLink="/admin/members" class="btn-back">
+        <i class="bi bi-arrow-right ms-1"></i>
+        <span>العودة للأعضاء</span>
+      </a>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>جارٍ تحميل بيانات العضو...</p>
+      </div>
+    }
+
+    @if (!loading()) {
+      <div class="form-card">
+        <form [formGroup]="form" (ngSubmit)="submit()" class="simple-form" novalidate>
+
+          <div class="form-group">
+            <label class="form-label">الاسم الكامل <span class="required">*</span></label>
+            <input
+              type="text"
+              formControlName="fullName"
+              class="form-input"
+              [class.is-invalid]="f['fullName'].invalid && f['fullName'].touched"
+              placeholder="مثال: عبد الله محمد خالد"
+            />
+            @if (f['fullName'].invalid && f['fullName'].touched) {
+              <span class="form-error">الاسم الكامل مطلوب</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">البريد الإلكتروني <span class="required">*</span></label>
+            <input
+              type="email"
+              formControlName="email"
+              class="form-input"
+              [class.is-invalid]="f['email'].invalid && f['email'].touched"
+              placeholder="user@example.com"
+              dir="ltr"
+            />
+            @if (f['email'].invalid && f['email'].touched) {
+              <span class="form-error">أدخل بريداً إلكترونياً صحيحاً</span>
+            }
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">رقم الهاتف <span class="required">*</span></label>
+              <input
+                type="tel"
+                formControlName="phone"
+                class="form-input"
+                [class.is-invalid]="f['phone'].invalid && f['phone'].touched"
+                placeholder="07xxxxxxxx"
+                dir="ltr"
+              />
+              @if (f['phone'].invalid && f['phone'].touched) {
+                <span class="form-error">رقم الهاتف مطلوب</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">حالة الحساب <span class="required">*</span></label>
+              <select formControlName="status" class="form-select">
+                <option value="Active">نشط (مسموح بالاستعارة)</option>
+                <option value="Inactive">موقوف / غير نشط</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">العنوان الوطني / المدينة <span class="required">*</span></label>
+            <input
+              type="text"
+              formControlName="address"
+              class="form-input"
+              [class.is-invalid]="f['address'].invalid && f['address'].touched"
+              placeholder="المدينة، الحي، رقم المبنى..."
+            />
+            @if (f['address'].invalid && f['address'].touched) {
+              <span class="form-error">العنوان مطلوب</span>
+            }
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-submit" [disabled]="submitting()">
+              @if (submitting()) {
+                <span class="spinner-sm"></span>
+                <span>جارٍ الحفظ...</span>
+              } @else {
+                <i class="bi bi-check2-circle ms-1"></i>
+                <span>{{ isEditMode() ? 'حفظ التعديلات' : 'تسجيل العضو' }}</span>
+              }
+            </button>
+            <a routerLink="/admin/members" class="btn-cancel">إلغاء</a>
+          </div>
+
+        </form>
+      </div>
+    }
+  </div>
+
+</div>

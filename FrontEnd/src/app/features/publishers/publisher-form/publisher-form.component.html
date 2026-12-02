@@ -1,0 +1,83 @@
+<div class="crud-form-page" dir="rtl">
+
+  <div class="form-container">
+    <div class="form-header">
+      <div class="header-text">
+        <h1 class="page-title">
+          <span>{{ isEditMode() ? 'تعديل بيانات دار النشر' : 'إضافة دار نشر جديدة' }}</span>
+          <i class="bi" [class.bi-pencil]="isEditMode()" [class.bi-plus-circle]="!isEditMode()"></i>
+        </h1>
+        <p class="page-subtitle">توثيق اسم دار النشر، مقرها الرئيسي، ومعلومات الاتصال المباشرة</p>
+      </div>
+
+      <a routerLink="/admin/publishers" class="btn-back">
+        <i class="bi bi-arrow-right ms-1"></i>
+        <span>العودة لدور النشر</span>
+      </a>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>جارٍ تحميل بيانات دار النشر...</p>
+      </div>
+    }
+
+    @if (!loading()) {
+      <div class="form-card">
+        <form [formGroup]="form" (ngSubmit)="submit()" class="simple-form" novalidate>
+
+          <div class="form-group">
+            <label class="form-label">اسم دار النشر <span class="required">*</span></label>
+            <input
+              type="text"
+              formControlName="name"
+              class="form-input"
+              [class.is-invalid]="f['name'].invalid && f['name'].touched"
+              placeholder="مثال: دار الشروق، مؤسسة هنداوي..."
+            />
+            @if (f['name'].invalid && f['name'].touched) {
+              <span class="form-error">اسم دار النشر مطلوب</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">العنوان والمقر</label>
+            <input
+              type="text"
+              formControlName="address"
+              class="form-input"
+              placeholder="مثال: القاهرة - مدينة نصر، شارع الطيران"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">رقم الهاتف أو الفاكس</label>
+            <input
+              type="tel"
+              formControlName="phone"
+              class="form-input"
+              placeholder="+20 2 12345678"
+              dir="ltr"
+            />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-submit" [disabled]="submitting()">
+              @if (submitting()) {
+                <span class="spinner-sm"></span>
+                <span>جارٍ الحفظ...</span>
+              } @else {
+                <i class="bi bi-check2-circle ms-1"></i>
+                <span>{{ isEditMode() ? 'حفظ التعديل' : 'إضافة دار النشر' }}</span>
+              }
+            </button>
+            <a routerLink="/admin/publishers" class="btn-cancel">إلغاء</a>
+          </div>
+
+        </form>
+      </div>
+    }
+  </div>
+
+</div>

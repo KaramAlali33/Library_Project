@@ -1,0 +1,79 @@
+<div class="public-layout" dir="rtl">
+
+  <!-- Public Top Navigation -->
+  <header class="public-header">
+    <div class="header-container">
+      <a routerLink="/" class="brand">
+        <img src="assets/logo2.png" alt="مدارك" class="logo-img" />
+        <div class="brand-text">
+          <span class="brand-title">مَـدَارِكْ</span>
+          <span class="brand-tagline">نظام إدارة المكتبة</span>
+        </div>
+      </a>
+
+      <nav class="public-nav">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-link">
+          <i class="bi bi-house-door me-1"></i>
+          <span>الرئيسية </span>
+        </a>
+        <a routerLink="/books" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-book me-1"></i>
+          <span> تصفح الكتب</span>
+        </a>
+      </nav>
+
+      <div class="auth-buttons">
+        @if (auth.isLoggedIn()) {
+        @if (auth.isAdmin()) {
+        <a routerLink="/admin/dashboard" class="btn-primary">
+          <i class="bi bi-speedometer2 ms-1"></i>
+          <span>لوحة المسؤول</span>
+        </a>
+        } @else {
+        <a routerLink="/portal/my-borrowings" class="btn-primary">
+          <i class="bi bi-journal-check ms-1"></i>
+          <span>استعاراتي</span>
+        </a>
+        }
+        <button (click)="logout()" class="btn-outline">
+          <i class="bi bi-box-arrow-left ms-1"></i>
+          <span>خروج</span>
+        </button>
+        } @else {
+        <a routerLink="/login" class="btn-outline">
+          <i class="bi bi-box-arrow-in-right ms-1"></i>
+          <span>تسجيل الدخول</span>
+        </a>
+        <a routerLink="/register" class="btn-primary">
+          <i class="bi bi-person-plus ms-1"></i>
+          <span>إنشاء حساب</span>
+        </a>
+        }
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View -->
+  <main class="public-main">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Public Footer -->
+  <footer class="public-footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <div class="brand">
+          <img src="assets/logo2.png" alt="مدارك" class="logo-img" />
+          <span class="brand-title">مَـدَارِكْ</span>
+        </div>
+        <p class="footer-desc">نظام إدارة المكتبة الذكي - مصمم لتسهيل عمليات الإعارة والبحث وإدارة الكتب بكفاءة وسهولة تامة.</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© مدارك - جميع الحقوق محفوظة.</p>
+    </div>
+  </footer>
+
+  <app-toast></app-toast>
+</div>

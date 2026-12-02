@@ -1,0 +1,25 @@
+<header class="navbar" dir="rtl">
+  <div class="navbar-inner">
+
+    <!-- Page Title slot (empty - filled by child pages via CSS or title service) -->
+    <div class="navbar-brand">
+      <span class="navbar-title">نظام إدارة المكتبة</span>
+    </div>
+
+    <!-- Actions -->
+    <div class="navbar-actions">
+      <!-- User chip -->
+      <div class="user-chip">
+        <div class="chip-avatar">{{ auth.currentUser()?.username?.charAt(0)?.toUpperCase() }}</div>
+        <span class="chip-name">{{ auth.currentUser()?.fullName || auth.currentUser()?.username }}</span>
+      </div>
+
+      <!-- Logout button -->
+      <button class="btn-logout" (click)="logout()" title="تسجيل الخروج">
+        <span>خروج</span>
+        <i class="bi bi-box-arrow-left"></i>
+      </button>
+    </div>
+
+  </div>
+</header>

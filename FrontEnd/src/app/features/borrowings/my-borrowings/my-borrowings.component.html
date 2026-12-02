@@ -1,0 +1,271 @@
+<div class="my-borrowings-page" dir="rtl">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        <span>سجل استعاراتي</span>
+        <i class="bi bi-journal-check text-accent ms-2"></i>
+      </h1>
+      <p class="page-subtitle">متابعة حالة الكتب المستعارة، مواعيد الإرجاع، والطلبات المقدمة</p>
+    </div>
+    <a routerLink="/portal/books" class="btn-browse-books">
+      <i class="bi bi-plus-lg ms-1"></i>
+      <span>تصفح واستعارة المزيد من الكتب</span>
+    </a>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <span class="kpi-icon"><i class="bi bi-book text-primary"></i></span>
+      <div class="kpi-info">
+        <span class="kpi-value">{{ activeCount() }}</span>
+        <span class="kpi-label">كتب مستعارة حالياً</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <span class="kpi-icon"><i class="bi bi-hourglass-split text-warning"></i></span>
+      <div class="kpi-info">
+        <span class="kpi-value">{{ pendingCount() }}</span>
+        <span class="kpi-label">طلبات قيد المراجعة</span>
+      </div>
+    </div>
+
+    <div class="kpi-card" [class.kpi-alert]="overdueCount() > 0">
+      <span class="kpi-icon"><i class="bi bi-exclamation-triangle text-danger"></i></span>
+      <div class="kpi-info">
+        <span class="kpi-value">{{ overdueCount() }}</span>
+        <span class="kpi-label">كتب متأخرة عن الموعد</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <span class="kpi-icon"><i class="bi bi-cash-stack text-success"></i></span>
+      <div class="kpi-info">
+        <span class="kpi-value">{{ totalFines() }} د.أ</span>
+        <span class="kpi-label">إجمالي الغرامات</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="filter-tabs">
+    <button (click)="selectedFilter.set('all')" class="tab-btn" [class.active]="selectedFilter() === 'all'">
+      الكل ({{ borrowings().length }})
+    </button>
+    <button (click)="selectedFilter.set('pending')" class="tab-btn" [class.active]="selectedFilter() === 'pending'">
+      قيد الانتظار ({{ pendingCount() }})
+    </button>
+    <button (click)="selectedFilter.set('active')" class="tab-btn" [class.active]="selectedFilter() === 'active'">
+      مستعارة حالياً ({{ activeCount() }})
+    </button>
+    <button (click)="selectedFilter.set('overdue')" class="tab-btn tab-btn-overdue" [class.active]="selectedFilter() === 'overdue'">
+      المتأخرة ({{ overdueCount() }})
+    </button>
+    <button (click)="selectedFilter.set('returned')" class="tab-btn" [class.active]="selectedFilter() === 'returned'">
+      تم الإرجاع
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>جارٍ تحميل سجل الاستعارات...</p>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!loading() && filteredBorrowings().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon"><i class="bi bi-journal-x text-muted"></i></div>
+      <h3>لا توجد استعارات في هذا القسم</h3>
+      <p>لم تقم باستعارة أي كتب أو ليس لديك طلبات مطابقة للفلتر المختار.</p>
+      <a routerLink="/portal/books" class="btn-primary">استكشف مكتبة مدارك الآن</a>
+    </div>
+  }
+
+  <!-- Borrowings Table -->
+  @if (!loading() && filteredBorrowings().length > 0) {
+    <div class="table-container">
+      <table class="borrowings-table">
+        <thead>
+          <tr>
+            <th>الكتاب</th>
+            <th>تاريخ الطلب</th>
+            <th>تاريخ الاستعارة</th>
+            <th>موعد الإرجاع المقرر</th>
+            <th>الحالة</th>
+            <th>الغرامة</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of filteredBorrowings(); track item.borrowingId) {
+            <tr [class.row-overdue]="item.status === 'Overdue'">
+              <!-- Book Info -->
+              <td>
+                <div class="book-cell">
+                  <span class="book-name">{{ item.bookTitle || 'كتاب بدون عنوان' }}</span>
+                  <span class="book-isbn">ISBN: {{ item.bookIsbn || '—' }}</span>
+                </div>
+              </td>
+
+              <!-- Request Date -->
+              <td>{{ item.requestDate | date:'yyyy/MM/dd' }}</td>
+
+              <!-- Borrow Date -->
+              <td>{{ item.borrowDate ? (item.borrowDate | date:'yyyy/MM/dd') : '—' }}</td>
+
+              <!-- Due Date (Highlighted if Overdue) -->
+              <td>
+                @if (item.dueDate) {
+                  <span [class.text-overdue]="item.status === 'Overdue'">
+                    {{ item.dueDate | date:'yyyy/MM/dd' }}
+                    @if (item.status === 'Overdue') {
+                      <span class="overdue-tag">
+                        <i class="bi bi-exclamation-circle ms-1"></i> متأخر
+                      </span>
+                    }
+                  </span>
+                } @else {
+                  <span>—</span>
+                }
+              </td>
+
+              <!-- Status Badge -->
+              <td>
+                <span class="status-badge" [ngClass]="getStatusBadgeClass(item.status)">
+                  {{ getStatusArabic(item.status) }}
+                </span>
+              </td>
+
+              <!-- Fine Amount -->
+              <td>
+                @if (item.fineAmount > 0) {
+                  <div class="fine-cell">
+                    <span class="fine-val">{{ item.fineAmount }} د.أ</span>
+                    @if (item.finePaid) {
+                      <span class="fine-paid-badge">
+                        <i class="bi bi-check2 ms-1"></i> مدفوعة
+                      </span>
+                    } @else {
+                      <button (click)="payFine(item)" class="btn-pay-fine">
+                        <i class="bi bi-credit-card ms-1"></i> تسديد
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  <span class="text-muted">لا يوجد</span>
+                }
+              </td>
+
+              <!-- Actions -->
+              <td>
+                <div class="action-buttons">
+                  <button (click)="viewDetails(item)" class="btn-action btn-view" title="عرض التفاصيل">
+                    <i class="bi bi-eye ms-1"></i> تفاصيل
+                  </button>
+
+                  <!-- Cancel button for pending (Requirement: Allow eligible borrowing requests to be cancelled) -->
+                  @if (item.status === 'Pending') {
+                    <button (click)="cancelRequest(item)" class="btn-action btn-cancel" title="إلغاء الطلب">
+                      <i class="bi bi-x-circle ms-1"></i> إلغاء
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- Borrowing Details Modal -->
+  @if (selectedBorrowing(); as b) {
+    <div class="modal-overlay" (click)="closeDetails()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3 class="modal-title">تفاصيل الاستعارة #{{ b.borrowingId }}</h3>
+          <button (click)="closeDetails()" class="btn-close">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div class="detail-row">
+            <span class="detail-label">عنوان الكتاب:</span>
+            <span class="detail-value font-bold">{{ b.bookTitle }}</span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">الحالة الحالية:</span>
+            <span class="status-badge" [ngClass]="getStatusBadgeClass(b.status)">
+              {{ getStatusArabic(b.status) }}
+            </span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">تاريخ تقديم الطلب:</span>
+            <span class="detail-value">{{ b.requestDate | date:'yyyy/MM/dd HH:mm' }}</span>
+          </div>
+
+          @if (b.approvalDate) {
+            <div class="detail-row">
+              <span class="detail-label">تاريخ الموافقة:</span>
+              <span class="detail-value">{{ b.approvalDate | date:'yyyy/MM/dd' }}</span>
+            </div>
+          }
+
+          @if (b.borrowDate) {
+            <div class="detail-row">
+              <span class="detail-label">تاريخ استلام الكتاب:</span>
+              <span class="detail-value">{{ b.borrowDate | date:'yyyy/MM/dd' }}</span>
+            </div>
+          }
+
+          @if (b.dueDate) {
+            <div class="detail-row">
+              <span class="detail-label">تاريخ الإرجاع المحدد:</span>
+              <span class="detail-value text-accent font-bold">{{ b.dueDate | date:'yyyy/MM/dd' }}</span>
+            </div>
+          }
+
+          @if (b.returnDate) {
+            <div class="detail-row">
+              <span class="detail-label">تاريخ الإرجاع الفعلي:</span>
+              <span class="detail-value text-green font-bold">{{ b.returnDate | date:'yyyy/MM/dd' }}</span>
+            </div>
+          }
+
+          @if (b.fineAmount > 0) {
+            <div class="detail-row fine-row">
+              <span class="detail-label">الغرامة المترتبة:</span>
+              <span class="detail-value text-red font-bold">
+                {{ b.fineAmount }} د.أ ({{ b.finePaid ? 'تم تسديدها' : 'غير مسددة' }})
+              </span>
+            </div>
+          }
+
+          @if (b.notes) {
+            <div class="detail-notes">
+              <span class="detail-label">ملاحظات:</span>
+              <p class="notes-text">{{ b.notes }}</p>
+            </div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          @if (b.status === 'Pending') {
+            <button (click)="cancelRequest(b); closeDetails()" class="btn-cancel-req">إلغاء الطلب الآن</button>
+          }
+          <button (click)="closeDetails()" class="btn-primary">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

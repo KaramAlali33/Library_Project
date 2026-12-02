@@ -1,0 +1,13 @@
+<div class="toast-container" dir="rtl">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div class="toast toast--{{ toast.type }}" (click)="toastService.remove(toast.id)">
+      <span class="toast__icon">
+        @if (toast.type === 'success') { <i class="bi bi-check-circle-fill"></i> }
+        @else if (toast.type === 'error') { <i class="bi bi-x-circle-fill"></i> }
+        @else if (toast.type === 'warning') { <i class="bi bi-exclamation-triangle-fill"></i> }
+        @else { <i class="bi bi-info-circle-fill"></i> }
+      </span>
+      <span class="toast__message">{{ toast.message }}</span>
+    </div>
+  }
+</div>

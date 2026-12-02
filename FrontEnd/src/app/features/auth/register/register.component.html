@@ -1,0 +1,121 @@
+<div class="register-page" dir="rtl">
+  <div class="register-card">
+
+    <!-- Brand Header -->
+    <div class="register-brand">
+      <img src="assets/logo2.png" alt="مدارك" class="register-logo" />
+      <h1 class="register-title">إنشاء حساب جديد</h1>
+      <p class="register-subtitle">سجّل للوصول إلى مكتبة مدارك</p>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="form" (ngSubmit)="submit()" class="register-form" novalidate>
+
+      <!-- Full Name -->
+      <div class="form-group">
+        <label class="form-label">الاسم الكامل</label>
+        <input type="text" formControlName="fullName" class="form-input"
+          [class.is-invalid]="f['fullName'].invalid && f['fullName'].touched"
+          placeholder="أدخل اسمك الكامل" />
+        @if (f['fullName'].invalid && f['fullName'].touched) {
+          <span class="form-error">
+            @if (f['fullName'].errors?.['required']) { الاسم الكامل مطلوب }
+            @else if (f['fullName'].errors?.['minlength']) { لا يقل عن 3 أحرف }
+          </span>
+        }
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label class="form-label">البريد الإلكتروني</label>
+        <input type="email" formControlName="email" class="form-input"
+          [class.is-invalid]="f['email'].invalid && f['email'].touched"
+          placeholder="example@email.com" dir="ltr" />
+        @if (f['email'].invalid && f['email'].touched) {
+          <span class="form-error">
+            @if (f['email'].errors?.['required']) { البريد الإلكتروني مطلوب }
+            @else if (f['email'].errors?.['email']) { صيغة البريد الإلكتروني غير صحيحة }
+          </span>
+        }
+      </div>
+
+      <!-- Two columns: Phone + Address -->
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">رقم الهاتف</label>
+          <input type="tel" formControlName="phone" class="form-input"
+            [class.is-invalid]="f['phone'].invalid && f['phone'].touched"
+            placeholder="07xxxxxxxx" dir="ltr" />
+          @if (f['phone'].invalid && f['phone'].touched) {
+            <span class="form-error">
+              @if (f['phone'].errors?.['required']) { رقم الهاتف مطلوب }
+              @else { رقم الهاتف غير صحيح }
+            </span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">العنوان</label>
+          <input type="text" formControlName="address" class="form-input"
+            [class.is-invalid]="f['address'].invalid && f['address'].touched"
+            placeholder="المدينة، الحي" />
+          @if (f['address'].invalid && f['address'].touched) {
+            <span class="form-error">العنوان مطلوب</span>
+          }
+        </div>
+      </div>
+
+      <!-- Username -->
+      <div class="form-group">
+        <label class="form-label">اسم المستخدم</label>
+        <input type="text" formControlName="username" class="form-input"
+          [class.is-invalid]="f['username'].invalid && f['username'].touched"
+          placeholder="حروف وأرقام فقط" dir="ltr" />
+        @if (f['username'].invalid && f['username'].touched) {
+          <span class="form-error">
+            @if (f['username'].errors?.['required']) { اسم المستخدم مطلوب }
+            @else if (f['username'].errors?.['minlength']) { لا يقل عن 3 أحرف }
+            @else if (f['username'].errors?.['pattern']) { حروف إنجليزية وأرقام وشرطة سفلية فقط }
+          </span>
+        }
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label class="form-label">كلمة المرور</label>
+        <div class="input-wrapper">
+          <input [type]="showPass ? 'text' : 'password'" formControlName="password"
+            class="form-input"
+            [class.is-invalid]="f['password'].invalid && f['password'].touched"
+            placeholder="6 أحرف على الأقل" dir="ltr" />
+          <button type="button" class="toggle-pass" (click)="showPass = !showPass">
+            <i class="bi" [class.bi-eye-slash]="showPass" [class.bi-eye]="!showPass"></i>
+          </button>
+        </div>
+        @if (f['password'].invalid && f['password'].touched) {
+          <span class="form-error">
+            @if (f['password'].errors?.['required']) { كلمة المرور مطلوبة }
+            @else if (f['password'].errors?.['minlength']) { لا تقل عن 6 أحرف }
+          </span>
+        }
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn-register" [disabled]="loading">
+        @if (loading) {
+          <span class="spinner"></span>
+          <span>جارٍ إنشاء الحساب...</span>
+        } @else {
+          <span>إنشاء الحساب</span>
+        }
+      </button>
+
+      <!-- Login Link -->
+      <p class="login-link">
+        لديك حساب بالفعل؟
+        <a routerLink="/login">تسجيل الدخول</a>
+      </p>
+
+    </form>
+  </div>
+</div>

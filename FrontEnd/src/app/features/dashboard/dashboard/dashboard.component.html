@@ -1,0 +1,303 @@
+<div class="dashboard-page" dir="rtl">
+
+  <!-- Welcome Header -->
+  <div class="dashboard-header">
+    <div class="header-intro">
+      <h1 class="dashboard-title">
+        <span>لوحة تحكم المسؤول</span>
+        <i class="bi bi-speedometer2 text-accent ms-2"></i>
+      </h1>
+      <p class="dashboard-subtitle">
+        مرحباً، <strong>{{ auth.currentUser()?.fullName || auth.currentUser()?.username }}</strong>. إليك نظرة عامة شاملة على أداء وحركة المكتبة اليوم.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <a routerLink="/admin/books/new" class="btn-quick-action">
+        <i class="bi bi-plus-lg ms-1"></i>
+        <span>إضافة كتاب جديد</span>
+      </a>
+      <a routerLink="/admin/borrowings" class="btn-quick-outline">
+        <i class="bi bi-journal-arrow-down ms-1"></i>
+        <span>معالجة طلبات الإعارة</span>
+      </a>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>جارٍ تحميل إحصائيات لوحة التحكم...</p>
+    </div>
+  }
+
+  @if (!loading()) {
+    <!-- Main KPI Cards (Requirement: Display total number of books, categories, members, and borrowing records) -->
+    <div class="kpi-grid">
+      <!-- Total Books -->
+      <a routerLink="/admin/books" class="kpi-card">
+        <div class="kpi-icon-box bg-navy">
+          <i class="bi bi-book"></i>
+        </div>
+        <div class="kpi-content">
+          <span class="kpi-label">إجمالي الكتب</span>
+          <span class="kpi-value">{{ stats()?.totalBooks || 0 }}</span>
+          <span class="kpi-link">عرض فهرس الكتب <i class="bi bi-arrow-left"></i></span>
+        </div>
+      </a>
+
+      <!-- Total Categories -->
+      <a routerLink="/admin/categories" class="kpi-card">
+        <div class="kpi-icon-box bg-accent">
+          <i class="bi bi-tags"></i>
+        </div>
+        <div class="kpi-content">
+          <span class="kpi-label">أقسام وتصنيفات الكتب</span>
+          <span class="kpi-value">{{ stats()?.totalCategories || 0 }}</span>
+          <span class="kpi-link">إدارة التصنيفات <i class="bi bi-arrow-left"></i></span>
+        </div>
+      </a>
+
+      <!-- Total Members -->
+      <a routerLink="/admin/members" class="kpi-card">
+        <div class="kpi-icon-box bg-blue">
+          <i class="bi bi-people"></i>
+        </div>
+        <div class="kpi-content">
+          <span class="kpi-label">الأعضاء المسجلين</span>
+          <span class="kpi-value">{{ stats()?.totalMembers || 0 }}</span>
+          <span class="kpi-link">سجلات الأعضاء <i class="bi bi-arrow-left"></i></span>
+        </div>
+      </a>
+
+      <!-- Total Borrowing Records -->
+      <a routerLink="/admin/borrowings" class="kpi-card">
+        <div class="kpi-icon-box bg-purple">
+          <i class="bi bi-journal-bookmark"></i>
+        </div>
+        <div class="kpi-content">
+          <span class="kpi-label">إجمالي عمليات الإعارة</span>
+          <span class="kpi-value">{{ stats()?.totalBorrowings || 0 }}</span>
+          <span class="kpi-link">سجل العمليات <i class="bi bi-arrow-left"></i></span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Status Metrics (Requirement: Display currently borrowed books, overdue books, and pending borrowing requests) -->
+    <div class="metrics-row">
+      <!-- Currently Borrowed -->
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">مستعارة حالياً</span>
+          <i class="bi bi-arrow-left-right text-primary"></i>
+        </div>
+        <div class="metric-body">
+          <span class="metric-number text-primary">{{ stats()?.activeBorrowings || 0 }}</span>
+          <span class="metric-desc">كتب بحوزة المستعيرين</span>
+        </div>
+      </div>
+
+      <!-- Overdue Books -->
+      <div class="metric-card" [class.border-danger]="(stats()?.overdueBorrowings || 0) > 0">
+        <div class="metric-header">
+          <span class="metric-title text-danger">كتب متأخرة عن موعدها</span>
+          <i class="bi bi-exclamation-triangle text-danger"></i>
+        </div>
+        <div class="metric-body">
+          <span class="metric-number text-danger">{{ stats()?.overdueBorrowings || 0 }}</span>
+          <span class="metric-desc">تتطلب متابعة وفرض غرامات</span>
+        </div>
+      </div>
+
+      <!-- Pending Requests -->
+      <div class="metric-card" [class.border-warning]="(stats()?.pendingRequests || 0) > 0">
+        <div class="metric-header">
+          <span class="metric-title text-warning">طلبات بانتظار الموافقة</span>
+          <i class="bi bi-hourglass-split text-warning"></i>
+        </div>
+        <div class="metric-body">
+          <span class="metric-number text-warning">{{ stats()?.pendingRequests || 0 }}</span>
+          <span class="metric-desc">تحتاج مراجعة المسؤول</span>
+        </div>
+      </div>
+
+      <!-- Returned this Month -->
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title text-success">مسترجعة هذا الشهر</span>
+          <i class="bi bi-check-circle text-success"></i>
+        </div>
+        <div class="metric-body">
+          <span class="metric-number text-success">{{ stats()?.returnedThisMonth || 0 }}</span>
+          <span class="metric-desc">تمت إعادتها للرفوف بنجاح</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Two-Columns Section: Chart & Popular Books -->
+    <div class="analytics-grid">
+
+      <!-- Column 1: Chart (Requirement: Display a chart showing borrowing activity by book category) -->
+      <div class="analytics-card chart-card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">
+              <i class="bi bi-bar-chart-line text-accent ms-2"></i>
+              <span>نشاط الإعارة حسب تصنيف الكتب</span>
+            </h3>
+            <p class="card-subtitle">توزيع وحجم الاستعارات المسجلة عبر الأقسام والمجالات المختلفة</p>
+          </div>
+          <span class="chart-total-badge">إجمالي الاستعارات: {{ totalChartBorrowings() }}</span>
+        </div>
+
+        <div class="card-body">
+          @if (chartData().length === 0) {
+            <div class="empty-chart">
+              <i class="bi bi-pie-chart text-muted"></i>
+              <p>لا توجد بيانات استعارات كافية لرسم النشاط حالياً.</p>
+            </div>
+          } @else {
+            <div class="category-bars-list">
+              @for (item of chartData(); track item.categoryName) {
+                <div class="bar-row">
+                  <div class="bar-header">
+                    <span class="cat-name font-bold">{{ item.categoryName }}</span>
+                    <span class="cat-count">
+                      <strong>{{ item.borrowingCount }}</strong> استعارة
+                      <span class="cat-pct">({{ getCategoryPercentage(item.borrowingCount) }}%)</span>
+                    </span>
+                  </div>
+
+                  <div class="bar-track">
+                    <div
+                      class="bar-fill"
+                      [style.width.%]="getBarPercentage(item.borrowingCount)"
+                      [title]="item.categoryName + ': ' + item.borrowingCount"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Column 2: Popular Books (Requirement: Display the most frequently borrowed books) -->
+      <div class="analytics-card popular-card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">
+              <i class="bi bi-fire text-danger ms-2"></i>
+              <span>الكتب الأكثر طلباً واستعارة</span>
+            </h3>
+            <p class="card-subtitle">الكتب المتصدرة في اهتمامات قراء مدارك</p>
+          </div>
+          <a routerLink="/admin/books" class="view-all-link">فهرس الكتب <i class="bi bi-arrow-left"></i></a>
+        </div>
+
+        <div class="card-body">
+          @if (popularBooks().length === 0) {
+            <p class="text-muted text-center py-4">لا توجد سجلات بعد.</p>
+          } @else {
+            <div class="popular-list">
+              @for (b of popularBooks(); track b.bookId; let i = $index) {
+                <div class="popular-book-row">
+                  <div class="rank-badge" [class.rank-gold]="i === 0" [class.rank-silver]="i === 1" [class.rank-bronze]="i === 2">
+                    #{{ i + 1 }}
+                  </div>
+                  <img [src]="getCoverUrl(b.coverImage)" [alt]="b.title" class="book-thumb" (error)="onImgError($event)"/>
+                  <div class="book-details">
+                    <h4 class="book-heading" [title]="b.title">{{ b.title }}</h4>
+                    <span class="borrow-count-badge">
+                      <i class="bi bi-journal-arrow-down ms-1"></i>
+                      استُعير {{ b.borrowingCount }} مرة
+                    </span>
+                  </div>
+                  <a [routerLink]="['/admin/books', b.bookId]" class="btn-inspect" title="معاينة الكتاب">
+                    <i class="bi bi-box-arrow-up-right"></i>
+                  </a>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Overdue Alert Table if any -->
+    @if (overdueList().length > 0) {
+      <div class="urgent-section">
+        <div class="urgent-header">
+          <div class="urgent-title">
+            <i class="bi bi-exclamation-octagon-fill text-danger ms-2"></i>
+            <span>تنبيه: كتب متأخرة تتطلب المتابعة الفورية ({{ overdueList().length }})</span>
+          </div>
+          <a routerLink="/admin/borrowings" class="urgent-link">فتح شاشة الاستعارات لتسجيل الإرجاع &larr;</a>
+        </div>
+
+        <div class="urgent-table-container">
+          <table class="urgent-table">
+            <thead>
+              <tr>
+                <th>الكتاب</th>
+                <th>المستعير</th>
+                <th>تاريخ الاستحقاق</th>
+                <th>الغرامة المستحقة</th>
+                <th>الإجراء السريع</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of overdueList(); track item.borrowingId) {
+                <tr>
+                  <td class="font-bold">{{ item.bookTitle }}</td>
+                  <td>{{ item.memberName || 'عضو' }}</td>
+                  <td class="text-danger font-bold">{{ item.dueDate | date:'yyyy/MM/dd' }}</td>
+                  <td class="text-danger font-bold">{{ item.fineAmount }} د.أ</td>
+                  <td>
+                    <a routerLink="/admin/borrowings" class="btn-urgent-return">
+                      <i class="bi bi-arrow-return-right ms-1"></i>
+                      <span>تسجيل الإرجاع</span>
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    <!-- Quick Navigation Modules (Requirement: Provide navigation to book, category, author, publisher, member, and borrowing management) -->
+    <div class="modules-section">
+      <div class="section-title-box">
+        <h3 class="section-main-title">
+          <i class="bi bi-grid-fill text-primary ms-2"></i>
+          <span>أقسام وإدارات النظام المباشرة</span>
+        </h3>
+        <p class="section-sub-title">الوصول السريع إلى شاشات الإدارة والعمليات المركزية</p>
+      </div>
+
+      <div class="modules-grid">
+        @for (m of navModules; track m.route) {
+          <a [routerLink]="m.route" class="module-card">
+            <div class="module-top">
+              <div class="module-icon-wrap">
+                <i class="bi {{ m.icon }}"></i>
+              </div>
+              <span class="module-badge">{{ m.badge }}</span>
+            </div>
+            <h4 class="module-title">{{ m.title }}</h4>
+            <p class="module-desc">{{ m.desc }}</p>
+            <span class="module-arrow">
+              <span>دخول</span>
+              <i class="bi bi-arrow-left ms-1"></i>
+            </span>
+          </a>
+        }
+      </div>
+    </div>
+
+  }
+
+</div>

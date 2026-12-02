@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دليل شامل – الباك‑إند (ASP.NET Core 8 + Oracle) في مشروع مدارك</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* ═══════════════════════════════
+   ROOT / VARIABLES
+═══════════════════════════════ */
+:root {
+  --bg:       #0f1117;
+  --surface:  #1a1d2e;
+  --card:     #22263a;
+  --border:   #2e3350;
+  --accent:   #6c63ff;
+  --accent2:  #00d4aa;
+  --accent3:  #ff6584;
+  --yellow:   #ffd166;
+  --orange:   #fab387;
+  --text:     #e0e0f0;
+  --muted:    #8891b2;
+  --code-bg:  #12151f;
+  --radius:   12px;
+  --shadow:   0 4px 24px rgba(0,0,0,.45);
+}
+
+/* ═══════════════════════════════
+   RESET
+═══════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.8}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+
+/* ═══════════════════════════════
+   LAYOUT
+═══════════════════════════════ */
+.wrapper{display:grid;grid-template-columns:285px 1fr;min-height:100vh}
+
+/* ── Sidebar ── */
+.sidebar{background:var(--surface);border-left:1px solid var(--border);padding:1.5rem 1rem;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:.2rem}
+.sidebar-logo{font-size:1.25rem;font-weight:800;color:var(--accent2);margin-bottom:.8rem;padding:.6rem .75rem;background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.25);border-radius:8px;text-align:center}
+.sidebar-title{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:.85rem .75rem .25rem;font-weight:700}
+.sidebar a{display:flex;align-items:center;gap:.5rem;padding:.42rem .75rem;border-radius:7px;color:var(--muted);font-size:.88rem;transition:all .2s}
+.sidebar a:hover,.sidebar a.active{background:rgba(108,99,255,.16);color:#b7b2ff;text-decoration:none}
+.sidebar a .num{font-size:.7rem;background:var(--border);border-radius:4px;padding:1px 6px;min-width:24px;text-align:center;color:var(--text)}
+
+/* ── Content ── */
+.content{padding:2.5rem 3rem;max-width:1150px}
+
+/* ═══════════════════════════════
+   TYPOGRAPHY
+═══════════════════════════════ */
+h1{font-size:2.35rem;font-weight:900;line-height:1.25;margin-bottom:.5rem}
+h2{font-size:1.55rem;font-weight:800;color:var(--text);margin:3rem 0 1rem;padding-bottom:.55rem;border-bottom:2px solid var(--border);display:flex;align-items:center;gap:.6rem}
+h2 .ico{font-size:1.35rem}
+h3{font-size:1.12rem;font-weight:700;color:var(--accent2);margin:1.5rem 0 .6rem}
+p{margin-bottom:.95rem;color:#c5cde8}
+ul,ol{margin:0 1.5rem 1rem 0;color:#c5cde8}
+li{margin-bottom:.4rem}
+
+/* ═══════════════════════════════
+   HERO
+═══════════════════════════════ */
+.hero{background:linear-gradient(135deg,rgba(0,212,170,.18) 0%,rgba(108,99,255,.22) 100%);border:1px solid var(--border);border-radius:var(--radius);padding:2.4rem 2rem;margin-bottom:2.5rem;text-align:center}
+.hero h1 span{color:var(--accent2)}
+.hero p{font-size:1.08rem;color:var(--muted);margin:.5rem 0 1rem}
+.hero-badges{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+
+/* ═══════════════════════════════
+   CARDS / BOXES
+═══════════════════════════════ */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;margin-bottom:1.2rem;box-shadow:var(--shadow)}
+
+/* Architecture diagram */
+.arch-layers{display:flex;flex-direction:column;gap:.8rem;margin:1.2rem 0}
+.arch-box{border-radius:10px;padding:1.1rem 1.4rem;border:1px solid var(--border);background:var(--card);position:relative}
+.arch-box.api{border-right:5px solid var(--accent)}
+.arch-box.infra{border-right:5px solid var(--accent2)}
+.arch-box.core{border-right:5px solid var(--yellow)}
+.arch-box.db{border-right:5px solid var(--accent3)}
+.arch-arrow{text-align:center;color:var(--muted);font-size:.9rem;font-weight:700;margin:-.3rem 0}
+
+/* Flow steps */
+.flow{display:flex;flex-direction:column;gap:.65rem;padding-right:1.1rem;border-right:3px solid var(--accent2);margin:1rem 0}
+.flow-step{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:1rem 1.2rem;display:flex;gap:1rem;align-items:flex-start}
+.flow-step .step-num{background:var(--accent2);color:#0f1117;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.88rem;flex-shrink:0}
+.flow-step.purple .step-num{background:var(--accent);color:#fff}
+.flow-step .step-body strong{display:block;color:var(--text);margin-bottom:.25rem;font-size:1rem}
+.flow-step .step-body span{color:var(--muted);font-size:.92rem;display:block}
+
+/* ═══════════════════════════════
+   CODE BLOCKS
+═══════════════════════════════ */
+.code-wrap{background:var(--code-bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin:1rem 0;direction:ltr;text-align:left}
+.code-wrap .code-header{background:var(--surface);padding:.45rem 1rem;font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.code-wrap .code-header .lang{color:var(--accent2);font-weight:700}
+.code-wrap .code-header .fname{color:var(--muted);font-family:monospace}
+pre{padding:1.2rem 1.4rem;overflow-x:auto;font-size:.84rem;line-height:1.65;color:#cdd6f4}
+pre code{font-family:'Cascadia Code','Fira Code',Consolas,monospace}
+
+/* Inline code */
+code{background:rgba(108,99,255,.18);color:#b3c0ff;padding:1px 6px;border-radius:4px;font-size:.87em;font-family:'Cascadia Code',Consolas,monospace;direction:ltr;display:inline-block}
+pre code{background:none;color:inherit;padding:0;display:block}
+
+/* Syntax highlight colours */
+.kw{color:#cba6f7}   /* keywords */
+.ty{color:#89dceb}   /* types / classes */
+.fn{color:#89b4fa}   /* methods */
+.str{color:#a6e3a1}  /* strings */
+.cmt{color:#6c7086;font-style:italic}  /* comments */
+.num{color:#fab387}  /* numbers */
+.op{color:#f38ba8}   /* attributes / operators */
+
+/* ═══════════════════════════════
+   TABLES
+═══════════════════════════════ */
+table{width:100%;border-collapse:collapse;margin:1rem 0}
+th,td{border:1px solid var(--border);padding:.7rem .95rem;text-align:right;font-size:.91rem;vertical-align:top}
+th{background:var(--surface);color:var(--accent2);font-weight:700}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+
+/* ═══════════════════════════════
+   BADGES / PILLS
+═══════════════════════════════ */
+.badge{display:inline-block;padding:3px 10px;border-radius:50px;font-size:.78rem;font-weight:700;margin:2px}
+.badge-purple{background:rgba(108,99,255,.22);color:#a89cff;border:1px solid rgba(108,99,255,.35)}
+.badge-green{background:rgba(0,212,170,.18);color:#00d4aa;border:1px solid rgba(0,212,170,.35)}
+.badge-red{background:rgba(255,101,132,.18);color:#ff8fa3;border:1px solid rgba(255,101,132,.35)}
+.badge-yellow{background:rgba(255,209,102,.18);color:#ffd166;border:1px solid rgba(255,209,102,.35)}
+
+/* ═══════════════════════════════
+   CALLOUTS
+═══════════════════════════════ */
+.callout{border-radius:9px;padding:1rem 1.2rem;margin:1rem 0;border-right:4px solid;font-size:.95rem}
+.callout-info{background:rgba(108,99,255,.1);border-color:var(--accent);color:#c2caee}
+.callout-tip{background:rgba(0,212,170,.09);border-color:var(--accent2);color:#a8f3e3}
+.callout-warn{background:rgba(255,209,102,.09);border-color:var(--yellow);color:#ffe89b}
+.callout-danger{background:rgba(255,101,132,.09);border-color:var(--accent3);color:#ffb6c4}
+.callout strong{display:block;margin-bottom:.3rem;font-size:1rem}
+
+/* ═══════════════════════════════
+   FILE TREE
+═══════════════════════════════ */
+.tree{background:var(--code-bg);border:1px solid var(--border);border-radius:var(--radius);padding:1.3rem 1.5rem;font-family:'Cascadia Code',Consolas,monospace;font-size:.84rem;line-height:1.95;overflow-x:auto;direction:ltr;text-align:left}
+.tree .dir{color:#89b4fa;font-weight:700}
+.tree .file{color:#cdd6f4}
+.tree .comment{color:#6c7086;font-style:italic}
+
+/* ═══════════════════════════════
+   Q&A ACCORDION / CARDS
+═══════════════════════════════ */
+.qa-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem 1.4rem;margin-bottom:1rem;border-right:4px solid var(--accent)}
+.qa-q{font-weight:800;color:var(--yellow);font-size:1.03rem;margin-bottom:.5rem}
+.qa-a{color:#cbd2ec;font-size:.95rem}
+
+/* ═══════════════════════════════
+   GRID 2 COL
+═══════════════════════════════ */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:950px){.grid2{grid-template-columns:1fr}}
+
+section{margin-bottom:3rem}
+hr{border:none;border-top:1px solid var(--border);margin:2rem 0}
+
+@media(max-width:820px){
+  .wrapper{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto}
+  .content{padding:1.5rem}
+}
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+<!-- ══════════════════════════
+     SIDEBAR
+══════════════════════════ -->
+<nav class="sidebar">
+  <div class="sidebar-logo">⚙️ مدارك — BackEnd</div>
+
+  <div class="sidebar-title">البداية والمعمارية</div>
+  <a href="#sec-overview"><span class="num">🗺</span> نظرة عامة والتقنيات</a>
+  <a href="#sec-layers"><span class="num">01</span> الطبقات الثلاث (3-Tier)</a>
+  <a href="#sec-structure"><span class="num">02</span> شجرة الملفات الحقيقية</a>
+
+  <div class="sidebar-title">كيف يمشي الطلب؟</div>
+  <a href="#sec-pipeline"><span class="num">03</span> تسلسل الطلب (Middleware)</a>
+  <a href="#sec-di"><span class="num">04</span> حقن الاعتمادية (Program.cs)</a>
+
+  <div class="sidebar-title">قاعدة البيانات (Oracle + Dapper)</div>
+  <a href="#sec-dapper"><span class="num">05</span> Dapper و DbContext</a>
+  <a href="#sec-oracle-params"><span class="num">06</span> OracleDynamicParameters</a>
+  <a href="#sec-ef-note"><span class="num">07</span> سر وجود AppDbContext</a>
+
+  <div class="sidebar-title">الأمان والتحقق والأخطاء</div>
+  <a href="#sec-auth"><span class="num">08</span> JWT + BCrypt والمصادقة</a>
+  <a href="#sec-errors"><span class="num">09</span> GlobalExceptionMiddleware</a>
+  <a href="#sec-validation"><span class="num">10</span> Validation و ApiResponse</a>
+
+  <div class="sidebar-title">الـ Controllers والملفات</div>
+  <a href="#sec-controllers"><span class="num">11</span> كل الـ Controllers وصلاحياتها</a>
+  <a href="#sec-upload"><span class="num">12</span> رفع صور أغلفة الكتب</a>
+  <a href="#sec-e2e"><span class="num">13</span> تتبع كامل End-to-End</a>
+
+  <div class="sidebar-title">للمناقشة</div>
+  <a href="#sec-qa"><span class="num">🎓</span> أهم أسئلة المناقشة</a>
+</nav>
+
+<!-- ══════════════════════════
+     CONTENT
+══════════════════════════ -->
+<main class="content">
+
+<!-- HERO -->
+<div class="hero">
+  <h1>باك‑إند مشروع <span>مدارك ⚙️</span></h1>
+  <p>شرح تفصيلي ممل ومبني على كودك الحقيقي (ASP.NET Core 8 + Dapper + Oracle DB) — جاهز للمناقشة</p>
+  <div class="hero-badges">
+    <span class="badge badge-green">ASP.NET Core 8</span>
+    <span class="badge badge-purple">3-Layer Architecture</span>
+    <span class="badge badge-red">Oracle DB + PL/SQL Packages</span>
+    <span class="badge badge-yellow">Dapper Micro-ORM</span>
+    <span class="badge badge-purple">JWT Bearer + BCrypt</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     §0 نظرة عامة
+══════════════════════════════════════ -->
+<section id="sec-overview">
+  <h2><span class="ico">🗺</span> نظرة عامة على التقنيات المستخدمة</h2>
+  <p>الباك‑إند مبني باستخدام <strong>ASP.NET Core 8 Web API</strong> بلغة <strong>C#</strong>، ويعمل كخادم REST API يخدم تطبيق Angular (الفرونت‑إند) عبر JSON موحد ومؤمّن بـ JWT.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>ASP.NET Core 8 Web API</h3>
+      <p>إطار العمل المسؤول عن استقبال طلبات HTTP (GET, POST, PUT, DELETE)، توجيهها للـ Controller الصحيح، والتحقق من الصلاحيات وإرجاع JSON.</p>
+      <span class="badge badge-purple">.NET 8</span>
+      <span class="badge badge-purple">Swagger / OpenAPI</span>
+    </div>
+    <div class="card">
+      <h3>Dapper + Oracle Stored Procedures</h3>
+      <p>بدل كتابة SQL داخل C# أو الاعتماد الكلي على EF Core، المشروع يستدعي <strong>Stored Procedures</strong> مخزنة داخل <strong>Oracle Packages</strong> (مثل <code>Publisher_Package</code> و<code>Borrowing_Package</code>) عبر مكتبة <strong>Dapper</strong>.</p>
+      <span class="badge badge-green">Dapper 2.1</span>
+      <span class="badge badge-red">Oracle.ManagedDataAccess</span>
+    </div>
+    <div class="card">
+      <h3>JWT + BCrypt</h3>
+      <p>المصادقة Stateless عبر <strong>JSON Web Token (JWT)</strong> موقّع بخوارزمية <code>HmacSha256</code>، وكلمات المرور تُشفّر بـ <strong>BCrypt</strong> (مع Salt تلقائي) قبل حفظها في قاعدة البيانات.</p>
+      <span class="badge badge-yellow">JWT Bearer</span>
+      <span class="badge badge-yellow">BCrypt.Net-Next</span>
+    </div>
+    <div class="card">
+      <h3>Global Exception &amp; Standard Envelope</h3>
+      <p>أي خطأ يحدث في الكود أو في Oracle (مثل <code>ORA-20001</code> أو <code>ORA-00001</code>) يلتقطه Middleware مركزي ويحوّله إلى رد <code>ApiResponse</code> نظيف ومفهوم للفرونت.</p>
+      <span class="badge badge-green">ApiResponse&lt;T&gt;</span>
+      <span class="badge badge-red">Middleware</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     §1 الطبقات الثلاث
+══════════════════════════════════════ -->
+<section id="sec-layers">
+  <h2><span class="ico">🏛️</span> المعمارية ذات الطبقات الثلاث (3-Layer Architecture)</h2>
+
+  <p>ملف الحل <code>LibraryProject.sln</code> مقسوم إلى <strong>3 مشاريع منفصلة</strong>. كل مشروع له وظيفة محددة ولا يتدخل بعمل الآخر:</p>
+
+  <div class="arch-layers">
+    <div class="arch-box api">
+      <strong style="color:#a89cff;font-size:1.08rem">1. LibraryProject.API (طبقة العرض / الـ HTTP)</strong>
+      <p style="margin:.3rem 0 0">نقطة الدخول. فيها <code>Program.cs</code>، الـ <code>Controllers</code>، الـ <code>Request DTOs</code> (مع DataAnnotations)، الـ <code>GlobalExceptionMiddleware</code>، خدمة توليد التوكن <code>JwtTokenService</code>، وملف الإعدادات <code>appsettings.json</code> ومجلد الصور <code>wwwroot</code>.<br><em>تعتمد على: Core + Infra (للتسجيل في الـ DI فقط).</em></p>
+    </div>
+    <div class="arch-arrow">⬇️ يستدعي Interfaces من Core (مثل IPublisherService)</div>
+    <div class="arch-box core">
+      <strong style="color:var(--yellow);font-size:1.08rem">2. LibraryProject.Core (قلب المشروع / العقود والكيانات)</strong>
+      <p style="margin:.3rem 0 0">أهم طبقة معمارياً لأنها <strong>لا تعتمد على API ولا على Infra</strong>! تحتوي فقط على: الـ <code>Models</code> (تمثل جداول Oracle)، الـ <code>DTOs</code> (للعرض والـ Joins)، الـ <code>Interfaces</code> (عقود الـ Repositories والـ Services)، وواجهة <code>IDbContext</code>.</p>
+    </div>
+    <div class="arch-arrow">⬆️ تُنفَّذ هذه الـ Interfaces داخل طبقة Infra</div>
+    <div class="arch-box infra">
+      <strong style="color:var(--accent2);font-size:1.08rem">3. LibraryProject.Infra (طبقة البنية التحتية والبيانات)</strong>
+      <p style="margin:.3rem 0 0">التنفيذ الفعلي. فيها <code>DbContext</code> (اتصال Oracle)، <code>OracleDynamicParameters</code>، كل الـ <code>Repositories</code> (تستخدم Dapper لاستدعاء Oracle Packages)، وكل الـ <code>Services</code> (تمرر وتنسق منطق العمل).<br><em>تعتمد على: Core فقط.</em></p>
+    </div>
+    <div class="arch-arrow">⬇️ يستدعي Stored Procedures via Dapper + ODP.NET</div>
+    <div class="arch-box db">
+      <strong style="color:#ff8fa3;font-size:1.08rem">4. Oracle Database (XEPDB1 — Schema: LIBRARY_PROJECT)</strong>
+      <p style="margin:.3rem 0 0">قاعدة البيانات الفعلية. كل عمليات القراءة والكتابة وقواعد العمل الصارمة (مثل فحص توفر النسخ، حساب الغرامات، منع حذف ناشر مرتبط بكتب) موجودة في <strong>Oracle PL/SQL Packages</strong>.</p>
+    </div>
+  </div>
+
+  <div class="callout callout-info">
+    <strong>💡 تفصيل مهم جداً في كودك (انتبه له بالمناقشة!):</strong>
+    لو فتحت مجلد <code>LibraryProject.Infra/Services/</code> رح تلاقي أن ملفات الخدمات (مثل <code>PublisherService.cs</code>) مكتوبة جوا مجلد <code>Infra</code>، لكن الـ <code>namespace</code> تبعها هو <code>LibraryProject.Core.Services</code>! وهي تتعامل مع الـ Repository فقط عبر الـ Interface (<code>IPublisherRepository</code>) بدون أن تعرف أي شيء عن Oracle أو Dapper. هذا يحقق مبدأ <strong>Dependency Inversion Principle (DIP)</strong>.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     §2 شجرة الملفات
+══════════════════════════════════════ -->
+<section id="sec-structure">
+  <h2><span class="ico">📁</span> شجرة الملفات الحقيقية في الباك‑إند</h2>
+
+  <div class="tree">
+<span class="dir">LibraryProject/</span>
+├── <span class="file">LibraryProject.sln</span>                        <span class="comment">── ملف الـ Solution يربط الـ 3 مشاريع</span>
+│
+├── <span class="dir">LibraryProject.API/</span>                       <span class="comment">── مشروع الـ Web API (Port: 5055 / 7003)</span>
+│   ├── <span class="file">Program.cs</span>                            <span class="comment">── نقطة الانطلاق: DI + Auth + CORS + Middleware</span>
+│   ├── <span class="file">appsettings.json</span>                      <span class="comment">── ConnectionString + Jwt + Cors Origins</span>
+│   ├── <span class="dir">Properties/</span><span class="file">launchSettings.json</span>        <span class="comment">── بورتات التشغيل (5055, 7000, 7003)</span>
+│   ├── <span class="dir">Common/</span><span class="file">ApiResponse.cs</span>                 <span class="comment">── الغلاف الموحد للردود {success, message, data}</span>
+│   ├── <span class="dir">Middleware/</span><span class="file">GlobalExceptionMiddleware.cs</span> <span class="comment">── صائد الأخطاء المركزي (ORA-xxxx → HTTP Status)</span>
+│   ├── <span class="dir">Services/</span><span class="file">JwtTokenService.cs</span>           <span class="comment">── توليد وتوقيع التوكن JWT</span>
+│   ├── <span class="dir">DTOs/Requests/</span><span class="file">Requests.cs</span>             <span class="comment">── كلاسات استقبال الطلبات + Validation</span>
+│   ├── <span class="dir">wwwroot/images/covers/</span>                <span class="comment">── صور أغلفة الكتب المرفوعة</span>
+│   └── <span class="dir">Controllers/</span>                          <span class="comment">── 11 Controller (Auth, Books, Borrowings, ...)</span>
+│
+├── <span class="dir">LibraryProject.Core/</span>                      <span class="comment">── الطبقة الوسطى (عقود + نماذج)</span>
+│   ├── <span class="dir">Common/</span><span class="file">IDbContext.cs</span>                  <span class="comment">── واجهة اتصال قاعدة البيانات</span>
+│   ├── <span class="dir">Data/</span><span class="file">AppDbContext.cs</span>                  <span class="comment">── EF Core DbContext (نُتج من الـ Scaffolding)</span>
+│   ├── <span class="dir">Models/</span>                               <span class="comment">── 9 Models (Book, Publisher, Category, Member...)</span>
+│   ├── <span class="dir">DTOs/</span>                                 <span class="comment">── BookDto, BorrowingDto, DashboardDto, LoginDto</span>
+│   ├── <span class="dir">Repositories/</span>                         <span class="comment">── 10 Interfaces (IPublisherRepository, ...)</span>
+│   └── <span class="dir">Services/</span>                             <span class="comment">── 10 Interfaces (IPublisherService, ...)</span>
+│
+└── <span class="dir">LibraryProject.Infra/</span>                     <span class="comment">── التنفيذ الفعلي مع Oracle</span>
+    ├── <span class="dir">Common/</span>
+    │   ├── <span class="file">DbContext.cs</span>                      <span class="comment">── يفتح OracleConnection من appsettings</span>
+    │   └── <span class="file">OracleDynamicParameters.cs</span>        <span class="comment">── يربط بارامترات Oracle + SYS_REFCURSOR</span>
+    ├── <span class="dir">Repositories/</span>                         <span class="comment">── 10 Repositories تنادي Oracle Packages</span>
+    └── <span class="dir">Services/</span>                             <span class="comment">── 10 Services تستدعي الـ Repositories</span>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     §3 Request Pipeline
+══════════════════════════════════════ -->
+<section id="sec-pipeline">
+  <h2><span class="ico">⚡</span> تسلسل الطلب من لحظة دخوله حتى رجوع الـ JSON</h2>
+
+  <p>في ASP.NET Core، أي طلب HTTP قادم من Angular يمر عبر سلسلة من الـ <strong>Middlewares</strong> بالترتيب الموجود في <code>Program.cs</code> تماماً. الترتيب هنا <strong>حرج جداً</strong>:</p>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <strong><code>app.UseGlobalExceptionHandler()</code> — أول Middleware</strong>
+        <span>يغلف كل ما بعده داخل <code>try { await _next(context); } catch (Exception ex)</code>. لهذا يجب أن يكون <strong>الأول</strong>، حتى يلتقط أي خطأ يحدث في Authentication أو Controllers أو Oracle ويرجعه كـ JSON موحد.</span>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <strong><code>UseSwagger()</code> &amp; <code>UseHttpsRedirection()</code></strong>
+        <span>في بيئة التطوير (<code>Development</code>) يفتح واجهة Swagger التفاعلية على <code>/swagger</code>. في بيئة الإنتاج يحوّل HTTP إلى HTTPS تلقائياً.</span>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <strong><code>app.UseStaticFiles()</code></strong>
+        <span>إذا كان الطلب لملف ثابت مثل صورة غلاف كتاب <code>/images/covers/3_9e1e2...jpg</code>، يقرأها مباشرة من مجلد <code>wwwroot</code> ويرجعها فوراً دون الوصول للـ Controllers أو Database!</span>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <strong><code>app.UseCors("ConfiguredOrigins")</code></strong>
+        <span>بما أن Angular يعمل على بورت <code>4200</code> والـ API يعمل على بورت <code>5055</code> أو <code>7003</code>، المتصفح يمنع الاتصال افتراضياً (Same-Origin Policy). هذا الـ Middleware يضيف هيدر <code>Access-Control-Allow-Origin</code> للأصول المسموحة في <code>appsettings.json</code>.</span>
+      </div>
+    </div>
+
+    <div class="flow-step purple">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <strong><code>app.UseAuthentication()</code> — من أنت؟</strong>
+        <span>يقرأ هيدر <code>Authorization: Bearer &lt;token&gt;</code>، يتحقق من التوقيع (<code>IssuerSigningKey</code>) والـ <code>Issuer</code> والـ <code>Audience</code> وتاريخ الانتهاء، ثم يعبّئ <code>HttpContext.User</code> بالـ Claims (الاسم، الدور، رقم العضو).</span>
+      </div>
+    </div>
+
+    <div class="flow-step purple">
+      <div class="step-num">6</div>
+      <div class="step-body">
+        <strong><code>app.UseAuthorization()</code> — هل مسموح لك؟</strong>
+        <span>يفحص الـ Attributes على الـ Controller/Action مثل <code>[Authorize(Roles = "Admin")]</code> أو <code>[AllowAnonymous]</code>. إذا فشل التحقق → يرجع <code>401</code> أو <code>403</code> بصيغة <code>ApiResponse</code>.</span>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-num">7</div>
+      <div class="step-body">
+        <strong><code>app.MapControllers()</code> + Model Validation</strong>
+        <span>يربط الـ URL بالـ Controller والـ Method المناسبة، ويحول الـ JSON Body إلى Request DTO (مثل <code>CreatePublisherRequest</code>). لو الـ Validation فشل، يتدخل <code>InvalidModelStateResponseFactory</code> ويرجع <code>400 Bad Request</code> داخل <code>ApiResponse.Fail(...)</code>.</span>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-num">8</div>
+      <div class="step-body">
+        <strong>Controller → Service → Repository → Oracle DB</strong>
+        <span>الـ Controller ينادي الـ Service، والـ Service ينادي الـ Repository، والـ Repository ينفذ Stored Procedure عبر Dapper و<code>OracleDynamicParameters</code> ويرجع النتيجة للـ Controller ليغلفها في <code>ApiResponse&lt;T&gt;.Ok(...)</code>.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout-warn">
+    <strong>⚠️ سؤال كلاسيكي بالمناقشة: ماذا يحدث لو عكسنا ترتيب <code>UseAuthentication()</code> و<code>UseAuthorization()</code>؟</strong>
+    لو وضعت <code>UseAuthorization</code> قبل <code>UseAuthentication</code>، لن يكون الـ JWT قد فُكّ تشفيره بعد، وبالتالي <code>User</code> سيكون فارغاً وسيرفض كل الطلبات المحمية بـ <code>401 Unauthorized</code>! نفس الشيء مع <code>UseCors</code> يجب أن يسبق <code>UseAuthentication</code>/<code>MapControllers</code>.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     §4 DI & Program.cs
+══════════════════════════════════════ -->
+<section id="sec-di">
+  <h2><span class="ico">🔌</span> حقن الاعتمادية (Dependency Injection) في <code>Program.cs</code></h2>
+
+  <p>بدل أن ينشئ كل Controller الكائنات بيده (<code>new PublisherService(new PublisherRepository(...))</code>)، يقوم حاوي الـ DI المدمج في ASP.NET Core بحقنها تلقائياً في الـ Constructor.</p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span class="lang">C#</span><span class="fname">LibraryProject.API/Program.cs</span></div>
+    <pre><code><span class="cmt">// 1. قاعدة بيانات: Scoped (اتصال واحد لكل HTTP Request)</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="ty">IDbContext</span>, <span class="ty">DbContext</span>&gt;();
+
+<span class="cmt">// 2. المستودعات (Repositories): Scoped</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="ty">IPublisherRepository</span>, <span class="ty">PublisherRepository</span>&gt;();
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="ty">IBookRepository</span>,      <span class="ty">BookRepository</span>&gt;();
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="ty">IBorrowingRepository</span>, <span class="ty">BorrowingRepository</span>&gt;();
+<span class="cmt">// ... (كل الـ 10 Repositories)</span>
+
+<span class="cmt">// 3. خدمات الأعمال (Services): Scoped</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="ty">IPublisherService</span>, <span class="ty">PublisherService</span>&gt;();
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="ty">IBookService</span>,      <span class="ty">BookService</span>&gt;();
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="ty">IBorrowingService</span>, <span class="ty">BorrowingService</span>&gt;();
+<span class="cmt">// ... (كل الـ 10 Services)</span>
+
+<span class="cmt">// 4. خدمة التوكن: Singleton (نسخة واحدة طوال عمر السيرفر)</span>
+builder.Services.<span class="fn">AddSingleton</span>&lt;<span class="ty">JwtTokenService</span>&gt;();
+
+<span class="cmt">// 5. سطر سحري لربط أعمدة Oracle بخصائص C#</span>
+Dapper.<span class="ty">DefaultTypeMap</span>.MatchNamesWithUnderscores = <span class="kw">true</span>;</code></pre>
+  </div>
+
+  <table>
+    <thead><tr><th>النوع (Lifetime)</th><th>متى يُنشأ؟</th><th>ماذا سُجّل به في مشروعك؟</th><th>السبب</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>AddScoped</code></td>
+        <td>نسخة واحدة لكل HTTP Request</td>
+        <td><code>IDbContext</code>، كل الـ 10 Repositories، كل الـ 10 Services</td>
+        <td>حتى يتشارك الـ Repository والـ Service نفس الـ <code>DbConnection</code> خلال الطلب الواحد دون تعارض بين الطلبات المتزامنة.</td>
+      </tr>
+      <tr>
+        <td><code>AddSingleton</code></td>
+        <td>نسخة واحدة طوال عمر التطبيق</td>
+        <td><code>JwtTokenService</code></td>
+        <td>لا يحفظ أي حالة خاصة بطلب معين (Stateless)، يعتمد فقط على <code>IConfiguration</code>.</td>
+      </tr>
+      <tr>
+        <td><code>AddTransient</code></td>
+        <td>نسخة جديدة عند كل حقن</td>
+        <td>غير مستخدم حالياً</td>
+        <td>يُستخدم للكائنات الخفيفة جداً عديمة الحالة.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══════════════════════════════════════
+     §5 Dapper & DbContext
+══════════════════════════════════════ -->
+<section id="sec-dapper">
+  <h2><span class="ico">🗄️</span> طبقة البيانات: Dapper و <code>DbContext</code></h2>
+
+  <p><strong>Dapper</strong> هو Micro-ORM سريع جداً؛ مهمته فقط فتح الاتصال، استدعاء الـ Stored Procedure، وتحويل الصفوف الراجعة من Oracle إلى كائنات C# (Models أو DTOs).</p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span class="lang">C#</span><span class="fname">LibraryProject.Infra/Common/DbContext.cs</span></div>
+    <pre><code><span class="kw">public class</span> <span class="ty">DbContext</span> : <span class="ty">IDbContext</span>
+{
+    <span class="kw">private</span> <span class="ty">DbConnection</span>? connection;
+    <span class="kw">private readonly</span> <span class="ty">IConfiguration</span> configuration;
+
+    <span class="kw">public</span> <span class="fn">DbContext</span>(<span class="ty">IConfiguration</span> _configuration) => configuration = _configuration;
+
+    <span class="kw">public</span> <span class="ty">DbConnection</span> Connection
+    {
+        <span class="kw">get</span>
+        {
+            <span class="kw">if</span> (connection == <span class="kw">null</span>)
+            {
+                <span class="cmt">// يقرأ ConnectionStrings:DBConnectionString من appsettings.json</span>
+                connection = <span class="kw">new</span> <span class="ty">OracleConnection</span>(configuration[<span class="str">"ConnectionStrings:DBConnectionString"</span>]);
+                connection.<span class="fn">Open</span>();
+            }
+            <span class="kw">else if</span> (connection.State != <span class="ty">ConnectionState</span>.Open)
+            {
+                connection.<span class="fn">Open</span>();
+            }
+            <span class="kw">return</span> connection;
+        }
+    }
+}</code></pre>
+  </div>
+
+  <h3>كيف تنادي الـ Repositories قاعدة البيانات؟</h3>
+  <p>كل Repository يستخدم طريقتين فقط من Dapper مع <code>commandType: CommandType.StoredProcedure</code>:</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>1. <code>Query&lt;T&gt;(...)</code> — للقراءة (SELECT / Cursor)</h3>
+      <p>تُستخدم عندما يرجع الـ Stored Procedure صفوف بيانات عبر <code>SYS_REFCURSOR</code>. Dapper يطابق أسماء الأعمدة مع خصائص الكلاس <code>T</code> تلقائياً بفضل <code>MatchNamesWithUnderscores = true</code>.</p>
+      <div class="code-wrap">
+        <div class="code-header"><span class="lang">C#</span><span class="fname">PublisherRepository.cs</span></div>
+        <pre><code><span class="kw">var</span> parameter = <span class="kw">new</span> <span class="ty">OracleDynamicParameters</span>();
+parameter.<span class="fn">AddRefCursor</span>(<span class="str">"p_cursor"</span>);
+
+<span class="kw">var</span> result = dbContext.Connection.<span class="fn">Query</span>&lt;<span class="ty">Publisher</span>&gt;(
+    <span class="str">"Publisher_Package.GetAllPublishers"</span>,
+    parameter,
+    commandType: <span class="ty">CommandType</span>.StoredProcedure
+);
+<span class="kw">return</span> result.<span class="fn">ToList</span>();</code></pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>2. <code>Execute(...)</code> — للتعديل أو إرجاع Output ID</h3>
+      <p>تُستخدم في <code>Create</code>, <code>Update</code>, <code>Delete</code>, <code>Approve</code>, <code>Return</code>. وإذا كان الـ Procedure يرجع <code>ID</code> جديد مثل <code>RequestBorrowing</code> نضيف بارامتر <code>Output</code> ثم نقرأه بـ <code>parameter.Get&lt;int&gt;(...)</code>.</p>
+      <div class="code-wrap">
+        <div class="code-header"><span class="lang">C#</span><span class="fname">BorrowingRepository.cs</span></div>
+        <pre><code><span class="kw">var</span> parameter = <span class="kw">new</span> <span class="ty">OracleDynamicParameters</span>();
+parameter.<span class="fn">Add</span>(<span class="str">"p_member_id"</span>, memberId, <span class="ty">OracleDbType</span>.Int32, <span class="ty">ParameterDirection</span>.Input);
+parameter.<span class="fn">Add</span>(<span class="str">"p_book_id"</span>, bookId, <span class="ty">OracleDbType</span>.Int32, <span class="ty">ParameterDirection</span>.Input);
+parameter.<span class="fn">Add</span>(<span class="str">"p_notes"</span>, notes, <span class="ty">OracleDbType</span>.Varchar2, <span class="ty">ParameterDirection</span>.Input);
+parameter.<span class="fn">Add</span>(<span class="str">"p_borrowing_id"</span>, <span class="kw">null</span>, <span class="ty">OracleDbType</span>.Int32, <span class="ty">ParameterDirection</span>.Output);
+
+dbContext.Connection.<span class="fn">Execute</span>(
+    <span class="str">"Borrowing_Package.RequestBorrowing"</span>, parameter,
+    commandType: <span class="ty">CommandType</span>.StoredProcedure);
+
+<span class="kw">return</span> parameter.<span class="fn">Get</span>&lt;<span class="kw">int</span>&gt;(<span class="str">"p_borrowing_id"</span>);</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     §6 OracleDynamicParameters
+══════════════════════════════════════ -->
+<section id="sec-oracle-params">
+  <h2><span class="ico">🔧</span> لماذا كتبنا <code>OracleDynamicParameters.cs</code>؟</h2>
+
+  <p>مكتبة Dapper القياسية تأتي بكلاس اسمه <code>DynamicParameters</code> مخصص لـ SQL Server ولا يدعم خصائص Oracle الخاصة مثل <code>SYS_REFCURSOR</code>. لذلك يحتوي المشروع على كلاس مخصص ينفذ واجهة <code>SqlMapper.IDynamicParameters</code>:</p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span class="lang">C#</span><span class="fname">LibraryProject.Infra/Common/OracleDynamicParameters.cs</span></div>
+    <pre><code><span class="kw">public class</span> <span class="ty">OracleDynamicParameters</span> : <span class="ty">SqlMapper</span>.<span class="ty">IDynamicParameters</span>
+{
+    <span class="kw">private readonly</span> <span class="ty">List</span>&lt;<span class="ty">OracleParameter</span>&gt; oracleParameters = <span class="kw">new</span>();
+
+    <span class="cmt">// 1. إضافة بارامتر عادي (Input أو Output) وتحويل null إلى DBNull.Value</span>
+    <span class="kw">public void</span> <span class="fn">Add</span>(<span class="kw">string</span> name, <span class="kw">object</span>? value = <span class="kw">null</span>, <span class="ty">OracleDbType</span>? oracleDbType = <span class="kw">null</span>,
+        <span class="ty">ParameterDirection</span> direction = <span class="ty">ParameterDirection</span>.Input, <span class="kw">int</span>? size = <span class="kw">null</span>) { ... }
+
+    <span class="cmt">// 2. إضافة مؤشر النتائج الخاص بأوراكل (SYS_REFCURSOR)</span>
+    <span class="kw">public void</span> <span class="fn">AddRefCursor</span>(<span class="kw">string</span> name = <span class="str">"p_cursor"</span>)
+    {
+        oracleParameters.<span class="fn">Add</span>(<span class="kw">new</span> <span class="ty">OracleParameter</span>(name, <span class="ty">OracleDbType</span>.RefCursor, <span class="ty">ParameterDirection</span>.Output));
+    }
+
+    <span class="cmt">// 3. قراءة Output Parameter بعد التنفيذ (مع تحويل OracleDecimal إلى int)</span>
+    <span class="kw">public</span> T <span class="fn">Get</span>&lt;T&gt;(<span class="kw">string</span> name)
+    {
+        <span class="kw">var</span> param = oracleParameters.<span class="fn">FirstOrDefault</span>(...);
+        <span class="kw">if</span> (param == <span class="kw">null</span> || param.Value == <span class="ty">DBNull</span>.Value) <span class="kw">return default</span>!;
+
+        <span class="cmt">// Oracle يرجع الأرقام أحياناً كـ OracleDecimal بدل int</span>
+        <span class="kw">if</span> (param.Value <span class="kw">is</span> Oracle.ManagedDataAccess.Types.<span class="ty">OracleDecimal</span> oracleDecimal)
+            <span class="kw">return</span> (T)<span class="ty">Convert</span>.<span class="fn">ChangeType</span>(oracleDecimal.Value, <span class="kw">typeof</span>(T));
+
+        <span class="kw">return</span> (T)<span class="ty">Convert</span>.<span class="fn">ChangeType</span>(param.Value, <span class="kw">typeof</span>(T));
+    }
+
+    <span class="cmt">// 4. يستدعيها Dapper لحظة إرسال الأمر لـ Oracle</span>
+    <span class="kw">public void</span> <span class="fn">AddParameters</span>(<span class="ty">IDbCommand</span> command, <span class="ty">SqlMapper</span>.<span class="ty">Identity</span> identity)
+    {
+        <span class="kw">if</span> (command <span class="kw">is</span> <span class="ty">OracleCommand</span> oracleCommand)
+        {
+            oracleCommand.BindByName = <span class="kw">true</span>; <span class="cmt">// مهم جداً! اربط بالاسم لا بالترتيب</span>
+            <span class="kw">foreach</span> (<span class="kw">var</span> param <span class="kw">in</span> oracleParameters)
+                oracleCommand.Parameters.<span class="fn">Add</span>(param);
+        }
+    }
+}</code></pre>
+  </div>
+
+  <div class="callout callout-tip">
+    <strong>✅ 3 نقاط ذهبية في <code>OracleDynamicParameters</code>:</strong>
+    <ul>
+      <li><code>BindByName = true</code>: بدونه، Oracle يربط البارامترات بالترتيب (Position)، وإذا اختلف ترتيب بارامتر واحد عن الـ Package يحصل خطأ أو تتخربط البيانات.</li>
+      <li><code>AddRefCursor</code>: يمرر <code>OracleDbType.RefCursor</code> لقراءة قوائم الصفوف الراجعة من الـ Stored Procedures.</li>
+      <li><code>OracleDecimal</code>: حزمة ODP.NET ترجع قيم الـ <code>OUT NUMBER</code> كـ <code>OracleDecimal</code> وليس <code>int</code>، ودالة <code>Get&lt;T&gt;</code> تعالج هذا التحويل بسلاسة.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     §7 سر وجود AppDbContext
+══════════════════════════════════════ -->
+<section id="sec-ef-note">
+  <h2><span class="ico">🧐</span> سر مهم: ليش فيه <code>AppDbContext.cs</code> (EF Core) مع وجود Dapper؟</h2>
+
+  <div class="callout callout-warn">
+    <strong>⚠️ هذا سؤال شبه مؤكد إذا الدكتور فتح ملفات مشروع Core!</strong>
+    رح يشوف <code>LibraryProject.Core/Data/AppDbContext.cs</code> وحزمة <code>Oracle.EntityFrameworkCore</code> ويسألك: <em>"إنتو بتشتغلوا EF Core ولا Dapper؟"</em>
+  </div>
+
+  <div class="card">
+    <p><strong>الإجابة الدقيقة والمقنعة:</strong></p>
+    <ul>
+      <li><strong>أثناء التصميم (Design-Time / Scaffolding):</strong> استخدمنا أداة <strong>EF Core Database-First Scaffolding</strong> لقراءة جداول Schema <code>LIBRARY_PROJECT</code> من Oracle وتوليد كلاسات الـ <code>Models</code> (مثل <code>Publisher</code>, <code>Book</code>, <code>Author</code>) بسرعة ودقة وبدون أخطاء كتابية.</li>
+      <li><strong>أثناء التشغيل الفعلي (Runtime):</strong> <code>AppDbContext</code> <strong>غير مسجّل</strong> أصلاً في <code>Program.cs</code>! كل عمليات التشغيل الفعلية تمر عبر <code>IDbContext</code> (<code>LibraryProject.Infra/Common/DbContext.cs</code>) + <strong>Dapper</strong> + <strong>Oracle Stored Procedures</strong>.</li>
+      <li>لاحظ أيضاً في <code>Publisher.cs</code> وجود الخاصية:
+        <code>[NotMapped] public string Name =&gt; PublisherName;</code>
+        وهذا حتى تتوافق أسماء الكلاس مع الدوال والـ DTOs بدون تعديل عمود الجدول الأصلي <code>PUBLISHER_NAME</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     §8 Auth & JWT & BCrypt
+══════════════════════════════════════ -->
+<section id="sec-auth">
+  <h2><span class="ico">🔐</span> نظام المصادقة: BCrypt + JWT + الصلاحيات (RBAC)</h2>
+
+  <h3>1. رحلة تسجيل الدخول (<code>POST /api/auth/login</code>)</h3>
+  <div class="flow">
+    <div class="flow-step purple">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <strong>استدعاء <code>loginService.AuthenticateUser(request.Username)</code></strong>
+        <span>ينفذ <code>Login_Package.AuthenticateUser</code> في Oracle ويرجع <code>LoginDto</code> فيه: <code>LoginId</code>، <code>PasswordHash</code>، <code>RoleName</code> (Admin أو Member)، <code>MemberId</code>، و<code>MemberStatus</code>.</span>
+      </div>
+    </div>
+    <div class="flow-step purple">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <strong>التحقق من كلمة المرور بـ <code>BCrypt.Net.BCrypt.Verify</code></strong>
+        <span>يقارن كلمة المرور المدخلة مع الـ Hash المخزن في Oracle. (الكود فيه <code>catch</code> يتحقق كـ plain-text فقط كـ fallback للحسابات التجريبية القديمة التي لم تُشفّر).</span>
+      </div>
+    </div>
+    <div class="flow-step purple">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <strong>التحقق من حالة العضو (<code>MemberStatus</code>)</strong>
+        <span>لو الحساب مرتبط بعضو وحالته ليست <code>"Active"</code> (مثلاً موقوف)، يرفض الدخول بـ <code>401 Unauthorized</code> مع رسالة: <em>"Your account is inactive"</em>.</span>
+      </div>
+    </div>
+    <div class="flow-step purple">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <strong>توليد التوكن عبر <code>JwtTokenService.GenerateToken(user)</code></strong>
+        <span>ينشئ توكن JWT موقعاً بـ <code>HmacSha256</code> لمدة <code>1440</code> دقيقة (24 ساعة) ويحتوي الـ Claims التالية:</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="code-wrap">
+    <div class="code-header"><span class="lang">C#</span><span class="fname">LibraryProject.API/Services/JwtTokenService.cs</span></div>
+    <pre><code><span class="kw">var</span> claims = <span class="kw">new</span> <span class="ty">List</span>&lt;<span class="ty">Claim</span>&gt;
+{
+    <span class="kw">new</span> <span class="ty">Claim</span>(<span class="ty">JwtRegisteredClaimNames</span>.Sub,  user.LoginId.<span class="fn">ToString</span>()), <span class="cmt">// رقم الحساب</span>
+    <span class="kw">new</span> <span class="ty">Claim</span>(<span class="ty">JwtRegisteredClaimNames</span>.Jti,  <span class="ty">Guid</span>.<span class="fn">NewGuid</span>().<span class="fn">ToString</span>()),  <span class="cmt">// معرّف فريد للتوكن</span>
+    <span class="kw">new</span> <span class="ty">Claim</span>(<span class="ty">ClaimTypes</span>.Name,              user.Username),             <span class="cmt">// اسم المستخدم</span>
+    <span class="kw">new</span> <span class="ty">Claim</span>(<span class="ty">ClaimTypes</span>.Role,              user.RoleName),             <span class="cmt">// مهم لـ [Authorize(Roles="Admin")]</span>
+    <span class="kw">new</span> <span class="ty">Claim</span>(<span class="str">"roleId"</span>,   user.RoleId.<span class="fn">ToString</span>()),
+    <span class="kw">new</span> <span class="ty">Claim</span>(<span class="str">"roleName"</span>, user.RoleName),
+};
+
+<span class="kw">if</span> (user.MemberId.HasValue)
+    claims.<span class="fn">Add</span>(<span class="kw">new</span> <span class="ty">Claim</span>(<span class="str">"memberId"</span>, user.MemberId.Value.<span class="fn">ToString</span>()));</code></pre>
+  </div>
+
+  <h3>2. تسجيل حساب جديد (<code>POST /api/auth/register</code>)</h3>
+  <ol>
+    <li>يتأكد أن <code>Username</code> غير محجوز وإلا يرجع <code>409 Conflict</code>.</li>
+    <li>يتأكد أن <code>Email</code> غير مسجل وإلا يرجع <code>409 Conflict</code>.</li>
+    <li>يبحث عن Role باسم <code>Member</code> (أو الافتراضي <code>2</code>).</li>
+    <li>ينشئ سجل في جدول <code>MEMBERS</code> ويأخذ الـ <code>memberId</code> الناتج.</li>
+    <li>يشفّر كلمة المرور عبر <code>BCrypt.Net.BCrypt.HashPassword(request.Password)</code> وينشئ سجل في <code>LOGINS</code> مربوطاً بالـ <code>memberId</code>.</li>
+    <li>يولّد JWT مباشرة ويرجعه حتى يدخل العضو تلقائياً دون الحاجة لتسجيل دخول آخر!</li>
+  </ol>
+
+  <h3>3. كيف تُحمى الـ Endpoints وتتعامل مع 401 و 403؟</h3>
+  <p>في <code>Program.cs</code> خصصنا أحداث <code>JwtBearerEvents</code> (<code>OnChallenge</code> و<code>OnForbidden</code>) لكي لا يرجع السيرفر رداً فارغاً عند انتهاء التوكن أو نقص الصلاحية، بل يرجع JSON بصيغة <code>ApiResponse.Fail(...)</code>:</p>
+  <ul>
+    <li><strong>401 Unauthorized (<code>OnChallenge</code>):</strong> لم ترسل توكن أو التوكن غير صالح/منتهي.</li>
+    <li><strong>403 Forbidden (<code>OnForbidden</code>):</strong> التوكن صحيح (مثلاً أنت <code>Member</code>)، لكنك تحاول استدعاء مسار محصور بـ <code>[Authorize(Roles = "Admin")]</code>.</li>
+  </ul>
+</section>
+
+<!-- ══════════════════════════════════════
+     §9 GlobalExceptionMiddleware
+══════════════════════════════════════ -->
+<section id="sec-errors">
+  <h2><span class="ico">🛡️</span> معالجة الأخطاء المركزية (<code>GlobalExceptionMiddleware</code>)</h2>
+
+  <p>هذا أحد أقوى وأذكى الملفات في الباك‑إند. بدل أن نكتب <code>try/catch</code> في كل Controller، هذا الـ Middleware يلتقط <strong>أي Exception</strong> ويحلّله — وخصوصاً أخطاء <strong>Oracle</strong>:</p>
+
+  <table>
+    <thead><tr><th>الخطأ القادم من Oracle / C#</th><th>معناه الحقيقي</th><th>HTTP Status</th><th>الرد المرسل للفرونت</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>ORA-20000</code> .. <code>ORA-20999</code></td>
+        <td><code>RAISE_APPLICATION_ERROR</code> من Oracle Package (مثلاً: لا توجد نسخ متاحة، أو العضو تجاوز الحد الأقصى للاستعارة)</td>
+        <td><span class="badge badge-yellow">400 Bad Request</span></td>
+        <td>يستخرج النص العربي/الإنجليزي النظيف بعد <code>ORA-2xxxx:</code> بـ Regex ويحذف سطور الـ StackTrace!</td>
+      </tr>
+      <tr>
+        <td><code>ORA-00001</code></td>
+        <td>تكرار قيمة Unique (مثل ISBN مكرر أو اسم تصنيف/ناشر موجود مسبقاً)</td>
+        <td><span class="badge badge-red">409 Conflict</span></td>
+        <td><code>"A record with the same unique value already exists."</code></td>
+      </tr>
+      <tr>
+        <td><code>ORA-02291</code></td>
+        <td>Foreign Key Parent Not Found (إدخال CategoryId أو PublisherId غير موجود)</td>
+        <td><span class="badge badge-yellow">400 Bad Request</span></td>
+        <td><code>"Referenced record does not exist (foreign key constraint)."</code></td>
+      </tr>
+      <tr>
+        <td><code>ORA-02292</code></td>
+        <td>محاولة حذف سجل أب مرتبط بسجلات أبناء (مثل حذف ناشر عنده كتب!)</td>
+        <td><span class="badge badge-red">409 Conflict</span></td>
+        <td><code>"Cannot delete this record because it is referenced by other records."</code></td>
+      </tr>
+      <tr>
+        <td><code>ORA-01400</code></td>
+        <td>محاولة إدخال NULL في عمود NOT NULL</td>
+        <td><span class="badge badge-yellow">400 Bad Request</span></td>
+        <td><code>"A required field value is missing."</code></td>
+      </tr>
+      <tr>
+        <td><code>ArgumentException</code> / <code>InvalidOperationException</code></td>
+        <td>خطأ في منطق C# أو المعاملات</td>
+        <td><span class="badge badge-yellow">400 Bad Request</span></td>
+        <td><code>ex.Message</code></td>
+      </tr>
+      <tr>
+        <td><code>KeyNotFoundException</code></td>
+        <td>السجل غير موجود</td>
+        <td><span class="badge badge-purple">404 Not Found</span></td>
+        <td><code>ex.Message</code></td>
+      </tr>
+      <tr>
+        <td>أي خطأ غير متوقع</td>
+        <td>استثناء غير متوقع</td>
+        <td><span class="badge badge-red">500 Server Error</span></td>
+        <td><code>"An unexpected error occurred..."</code> (لا يفضح تفاصيل الكود للعميل، ويسجلها في Logger).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout-info">
+    <strong>💡 خدعة هندسية ذكية في الكود:</strong>
+    لاحظ أن <code>GlobalExceptionMiddleware</code> موجود في مشروع <code>LibraryProject.API</code> الذي لا يملك مرجعاً مباشراً لحزمة Oracle؛ لذلك كشف استثناءات Oracle عن طريق <code>ex.GetType().FullName</code> (يتحقق أنه يحتوي <code>"Oracle"</code> و<code>"Exception"</code>) ثم يقرأ رقم الخطأ بـ Regex <code>ORA-(\d+)</code>! هذا يحافظ على فصل الطبقات (Decoupling).
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     §10 Validation & ApiResponse
+══════════════════════════════════════ -->
+<section id="sec-validation">
+  <h2><span class="ico">📦</span> الغلاف الموحد <code>ApiResponse</code> و التحقق من المدخلات</h2>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>1. شكل الرد الموحد (<code>ApiResponse&lt;T&gt;</code>)</h3>
+      <p>سواء نجح الطلب أم فشل (من Controller أو Validation أو Middleware أو JWT)، يرجع دائماً بنفس الشكل الذي ينتظره Angular:</p>
+      <div class="code-wrap">
+        <div class="code-header"><span class="lang">JSON</span></div>
+        <pre><code>{
+  <span class="str">"success"</span>: <span class="kw">true</span>,
+  <span class="str">"message"</span>: <span class="str">"Publisher created successfully."</span>,
+  <span class="str">"data"</span>: { ... }
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>2. تخصيص أخطاء ModelState</h3>
+      <p>افتراضياً ASP.NET Core يرجع كائن Validation ضخم من RFC7807 عند فشل <code>[Required]</code> أو <code>[Range]</code>. في <code>Program.cs</code> استبدلنا ذلك عبر <code>InvalidModelStateResponseFactory</code> ليجمع الأخطاء بفاصلة <code>" | "</code> ويرجعها كـ <code>ApiResponse.Fail(...)</code>.</p>
+      <div class="code-wrap">
+        <div class="code-header"><span class="lang">C#</span><span class="fname">Requests.cs</span></div>
+        <pre><code><span class="kw">public class</span> <span class="ty">CreatePublisherRequest</span>
+{
+    [<span class="op">Required</span>(ErrorMessage = <span class="str">"Publisher name is required."</span>)]
+    [<span class="op">StringLength</span>(<span class="num">100</span>)]
+    <span class="kw">public string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">null</span>!;
+    [<span class="op">StringLength</span>(<span class="num">200</span>)] <span class="kw">public string</span> Address { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="str">""</span>;
+    [<span class="op">StringLength</span>(<span class="num">20</span>)]  <span class="kw">public string</span> Phone   { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="str">""</span>;
+}</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <h3>الفرق بين الأنواع الثلاثة للكلاسات (سؤال شائع جداً!)</h3>
+  <table>
+    <thead><tr><th>النوع</th><th>مكانه</th><th>وظيفته</th><th>مثال</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Model / Entity</strong></td><td><code>Core/Models/</code></td><td>يمثل جدولاً في Oracle مباشرة</td><td><code>Publisher</code>, <code>Book</code>, <code>Category</code></td></tr>
+      <tr><td><strong>Read DTO</strong></td><td><code>Core/DTOs/</code></td><td>بيانات ناتجة عن JOIN أو تجميع إحصائيات من الـ Stored Procedure</td><td><code>BookDto</code>, <code>BorrowingDto</code>, <code>LoginDto</code>, <code>DashboardStatsDto</code></td></tr>
+      <tr><td><strong>Request DTO</strong></td><td><code>API/DTOs/Requests/</code></td><td>يمثل المدخلات القادمة من العميل مع قواعد التحقق (Data Annotations)</td><td><code>CreatePublisherRequest</code>, <code>RequestBorrowingRequest</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══════════════════════════════════════
+     §11 All Controllers
+══════════════════════════════════════ -->
+<section id="sec-controllers">
+  <h2><span class="ico">🎮</span> خريطة الـ 11 Controllers وصلاحياتها</h2>
+
+  <table>
+    <thead><tr><th>الـ Controller</th><th>المسار الأساسي</th><th>الصلاحيات والأدوار</th><th>أهم العمليات</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>AuthController</code></td>
+        <td><code>/api/auth</code></td>
+        <td><code>login</code>, <code>register</code>: عام<br><code>me</code>: مسجل دخول</td>
+        <td>تسجيل الدخول، تسجيل عضو جديد، جلب بيانات التوكن الحالي.</td>
+      </tr>
+      <tr>
+        <td><code>BooksController</code></td>
+        <td><code>/api/books</code></td>
+        <td><code>GET</code>: عام للجميع<br><code>POST/PUT/DELETE/cover</code>: <strong>Admin</strong></td>
+        <td>عرض/بحث الكتب، المميزة، الجديدة، إدارة مؤلفي الكتاب، رفع وحذف الغلاف.</td>
+      </tr>
+      <tr>
+        <td><code>BorrowingsController</code></td>
+        <td><code>/api/borrowings</code></td>
+        <td>كل الـ Controller محمي <code>[Authorize]</code><br>بعضها <code>Admin,Member</code> وبعضها <code>Admin</code> فقط</td>
+        <td>دورة الاستعارة: <code>request</code>, <code>approve</code>, <code>borrow</code>, <code>return</code>, <code>reject</code>, <code>cancel</code>, <code>pay-fine</code>, <code>active</code>, <code>overdue</code>.</td>
+      </tr>
+      <tr>
+        <td><code>PublishersController</code></td>
+        <td><code>/api/publishers</code></td>
+        <td><code>GET</code>: عام | <code>CUD</code>: <strong>Admin</strong></td>
+        <td>إدارة دور النشر.</td>
+      </tr>
+      <tr>
+        <td><code>CategoriesController</code></td>
+        <td><code>/api/categories</code></td>
+        <td><code>GET</code>: عام | <code>CUD</code>: <strong>Admin</strong></td>
+        <td>إدارة التصنيفات.</td>
+      </tr>
+      <tr>
+        <td><code>AuthorsController</code></td>
+        <td><code>/api/authors</code></td>
+        <td><code>GET</code>: عام | <code>CUD</code>: <strong>Admin</strong></td>
+        <td>إدارة المؤلفين.</td>
+      </tr>
+      <tr>
+        <td><code>BorrowingRulesController</code></td>
+        <td><code>/api/borrowingrules</code></td>
+        <td>قواعد الاستعارة (أيام الإعارة، أقصى عدد كتب، الغرامة/يوم)</td>
+        <td>تحديد سياسة الإعارة والغرامة اليومية.</td>
+      </tr>
+      <tr>
+        <td><code>MembersController</code></td>
+        <td><code>/api/members</code></td>
+        <td><strong>Admin</strong> بالكامل</td>
+        <td>إدارة الأعضاء، البحث بالإيميل، تعديل الحالة.</td>
+      </tr>
+      <tr>
+        <td><code>LoginsController</code></td>
+        <td><code>/api/logins</code></td>
+        <td><strong>Admin</strong> بالكامل</td>
+        <td>إدارة حسابات الدخول وتشفير كلمات المرور بـ BCrypt عند الإنشاء/التعديل.</td>
+      </tr>
+      <tr>
+        <td><code>RolesController</code></td>
+        <td><code>/api/roles</code></td>
+        <td><strong>Admin</strong></td>
+        <td>إدارة الأدوار (Admin, Member).</td>
+      </tr>
+      <tr>
+        <td><code>DashboardController</code></td>
+        <td><code>/api/dashboard</code></td>
+        <td><strong>Admin</strong> بالكامل</td>
+        <td><code>/stats</code> إحصائيات عامة، <code>/chart</code> توزيع الاستعارات حسب التصنيف، <code>/popular-books</code> الأكثر استعارة.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══════════════════════════════════════
+     §12 Upload Cover
+══════════════════════════════════════ -->
+<section id="sec-upload">
+  <h2><span class="ico">🖼️</span> آلية رفع صور أغلفة الكتب (<code>BooksController</code>)</h2>
+
+  <p>رفع الملفات في <code>POST /api/books/{id}/cover</code> معمول بطريقة آمنة ومحترفة. إليك الخطوات الثماني الموجودة فعلياً في <code>BooksController.UploadCover</code>:</p>
+
+  <div class="flow">
+    <div class="flow-step"><div class="step-num">1</div><div class="step-body"><strong>التأكد من وجود الكتاب في DB</strong><span>لو غير موجود يرجع <code>404 Not Found</code> قبل حفظ أي ملف.</span></div></div>
+    <div class="flow-step"><div class="step-num">2</div><div class="step-body"><strong>فحص وجود الملف وحجمه</strong><span><code>Program.cs</code> يحدد الحد العام <code>MultipartBodyLengthLimit = 5 MB</code>، والـ Action أيضاً يتحقق من <code>file.Length &gt; 5 * 1024 * 1024</code>.</span></div></div>
+    <div class="flow-step"><div class="step-num">3</div><div class="step-body"><strong>فحص الامتداد المسموح (Whitelist)</strong><span>يسمح فقط بـ <code>.jpg</code>, <code>.jpeg</code>, <code>.png</code>, <code>.gif</code>, <code>.webp</code> لمنع رفع ملفات ضارة.</span></div></div>
+    <div class="flow-step"><div class="step-num">4</div><div class="step-body"><strong>حذف الصورة القديمة من القرص</strong><span>حتى لا تتراكم صور مهملة في السيرفر، يمسح الملف القديم من <code>wwwroot/images/covers/</code> إن وجد.</span></div></div>
+    <div class="flow-step"><div class="step-num">5</div><div class="step-body"><strong>توليد اسم فريد (GUID)</strong><span><code>$"{id}_{Guid.NewGuid():N}{ext}"</code> — يمنع تعارض الأسماء أو مشاكل الـ Caching في المتصفح عند استبدال الصورة.</span></div></div>
+    <div class="flow-step"><div class="step-num">6</div><div class="step-body"><strong>الحفظ على القرص + تحديث Oracle</strong><span>ينسخ الملف إلى <code>wwwroot/images/covers/</code> عبر <code>FileStream</code> ثم يحدّث عمود <code>CoverImage</code> في قاعدة البيانات ويرجع <code>coverUrl</code>.</span></div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     §13 End-to-End Trace
+══════════════════════════════════════ -->
+<section id="sec-e2e">
+  <h2><span class="ico">🔄</span> تتبع مثال كامل End-to-End (من الفرونت إلى Oracle وبالعكس)</h2>
+
+  <h3>السيناريو: أدمن يضغط "حذف دار نشر" أو "إضافة دار نشر"</h3>
+  <div class="flow">
+    <div class="flow-step purple">
+      <div class="step-num">1</div>
+      <div class="step-body"><strong>Angular: <code>PublisherService.delete(5)</code></strong><span>يرسل <code>DELETE https://localhost:7003/api/publishers/5</code> مع هيدر <code>Authorization: Bearer &lt;JWT&gt;</code> (أضافه <code>authInterceptor</code>).</span></div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">2</div>
+      <div class="step-body"><strong>Middleware Pipeline</strong><span>يمر عبر <code>GlobalExceptionMiddleware</code> → <code>UseCors</code> → <code>UseAuthentication</code> (يفك التوكن) → <code>UseAuthorization</code> (يتأكد أن الـ Role = <code>"Admin"</code>).</span></div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">3</div>
+      <div class="step-body"><strong><code>PublishersController.Delete(5)</code></strong><span>يستدعي <code>publisherService.DeletePublisher(5)</code> المحقون عبر DI.</span></div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">4</div>
+      <div class="step-body"><strong><code>PublisherService</code> → <code>PublisherRepository</code></strong><span>ينشئ <code>OracleDynamicParameters</code> ويضيف <code>p_id = 5</code> وينفذ <code>Publisher_Package.DeletePublisher</code> عبر Dapper.</span></div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">5</div>
+      <div class="step-body"><strong>حالتان محتملتان من Oracle:</strong><span>✅ <strong>إذا لم يكن مرتبطاً بكتب:</strong> يُحذف الصف، يرجع <code>200 OK</code> مع <code>{"success":true, "message":"Publisher deleted successfully."}</code>.<br>❌ <strong>إذا كان مرتبطاً بكتب:</strong> Oracle يرمي <code>ORA-02292</code> (أو <code>ORA-20001</code>) ← يلتقطه <code>GlobalExceptionMiddleware</code> ← يحوّله إلى <code>409 Conflict</code> أو <code>400</code> مع <code>{"success":false, "message":"..."}</code> ← Angular يعرضها في <code>ToastService.error(...)</code>!</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     §14 Discussion Q&A
+══════════════════════════════════════ -->
+<section id="sec-qa">
+  <h2><span class="ico">🎓</span> أهم 10 أسئلة متوقعة في المناقشة وإجاباتها النموذجية</h2>
+
+  <div class="qa-card">
+    <div class="qa-q">س1: ليش استخدمتوا Dapper + Stored Procedures بدل Entity Framework Core؟</div>
+    <div class="qa-a">لأن <strong>Dapper</strong> أخف وأسرع بكثير من EF Core (بدون Change Tracking overhead)، ويعطينا تحكماً كاملاً بالاستعلامات والـ Joins المعقدة، بالإضافة إلى أن وضع منطق البيانات وقواعد العمل (مثل حساب الغرامات وتحديث عدد النسخ المتاحة) داخل <strong>Oracle PL/SQL Packages</strong> يجعل قاعدة البيانات نفسها تحمي سلامة البيانات (Data Integrity) وتقلل عدد الـ Round-trips بين السيرفر وقاعدة البيانات.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q">س2: إذا بتشتغلوا Dapper، ليش فيه <code>AppDbContext.cs</code> في مشروع Core؟</div>
+    <div class="qa-a">تم استخدام EF Core Database-First Scaffolding مرة واحدة أثناء التطوير لتوليد كلاسات الـ <code>Models</code> تلقائياً من جداول Oracle الموجودة مسبقاً. أما في وقت التشغيل (Runtime)، فـ <code>AppDbContext</code> غير مسجّل في <code>Program.cs</code> ولا يُستخدم؛ كل العمليات الفعلية تعتمد على <code>IDbContext</code> + <code>Dapper</code>.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q">س3: كيف حليتوا مشاكل الربط بين C# و Oracle في Dapper؟</div>
+    <div class="qa-a">بـ 3 أشياء: (1) تفعيل <code>Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true</code> لربط أعمدة Oracle (<code>PUBLISHER_NAME</code>) بخصائص C# (<code>PublisherName</code>) تلقائياً، (2) كتابة <code>OracleDynamicParameters</code> لدعم <code>SYS_REFCURSOR</code> و<code>OracleDbType.RefCursor</code>، (3) تفعيل <code>oracleCommand.BindByName = true</code> لمنع أخطاء ترتيب البارامترات وتحويل <code>OracleDecimal</code> عند قراءة قيم الـ Output.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q">س4: كيف تضمنون أمان كلمات المرور وعمليات الدخول؟</div>
+    <div class="qa-a">كلمات المرور لا تُخزَّن كنص صريح؛ عند الإنشاء أو التسجيل تُشفَّر بـ <strong>BCrypt</strong> (<code>BCrypt.HashPassword</code>) الذي يضيف Salt عشوائي تلقائياً، وعند الدخول يُتحقّق منها بـ <code>BCrypt.Verify</code>. بعد التحقق، يُصدر <code>JwtTokenService</code> توكن JWT موقّع بـ <code>HmacSha256</code> يحمل دور المستخدم (<code>Admin</code> أو <code>Member</code>) ورقم عضويته.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q">س5: شو الفايدة من تقسيم الباك‑إند إلى 3 مشاريع (API, Core, Infra)؟</div>
+    <div class="qa-a">تطبيق مبدأ <strong>Separation of Concerns</strong> و<strong>Dependency Inversion</strong>: طبقة <code>Core</code> لا تعتمد على شيء (تحتوي العقود Interfaces والكيانات فقط)، طبقة <code>Infra</code> مسؤولة عن تفاصيل Oracle وDapper، وطبقة <code>API</code> مسؤولة عن HTTP وJWT. هذا يعني لو قررنا مستقبلاً تغيير قاعدة البيانات من Oracle إلى SQL Server، نعدّل <code>Infra</code> فقط بدون لمس الـ Controllers أو الـ Services Interfaces!</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q">س6: كيف تتعاملون مع الأخطاء القادمة من Oracle مثل تكرار ISBN أو عدم توفر نسخ؟</div>
+    <div class="qa-a">كل الأخطاء تمر عبر <code>GlobalExceptionMiddleware</code> كأول Middleware في الـ Pipeline. يلتقط استثناءات Oracle، فإذا كان من نطاق <code>ORA-20000..20999</code> (<code>RAISE_APPLICATION_ERROR</code> من الباكج) يستخرج الرسالة بـ Regex ويرجع <code>400 Bad Request</code>، وإذا كان <code>ORA-00001</code> (Unique) أو <code>ORA-02292</code> (حذف أب له أبناء) يرجع <code>409 Conflict</code> داخل <code>ApiResponse.Fail(...)</code>.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q">س7: ليش استخدمتوا <code>AddScoped</code> للـ DbContext والخدمات، و<code>AddSingleton</code> للـ JwtTokenService؟</div>
+    <div class="qa-a"><code>AddScoped</code> ينشئ نسخة واحدة لكل HTTP Request، وهو المثالي لاتصال قاعدة البيانات (<code>IDbContext</code>) والخدمات حتى تتشارك نفس الاتصال طوال الطلب وتغلق بانتهائه بأمان. أما <code>JwtTokenService</code> فعديم الحالة (Stateless) ويقرأ فقط من <code>IConfiguration</code>، فـ <code>AddSingleton</code> يوفّر الذاكرة ويكفي نسخة واحدة للبرنامج كله.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q">س8: ما الفرق بين Model و Read DTO و Request DTO عندكم؟</div>
+    <div class="qa-a">الـ <strong>Model</strong> يطابق جدول قاعدة البيانات (مثل <code>Book</code>)، الـ <strong>Read DTO</strong> يطابق نتيجة استعلام أو JOIN من الـ Stored Procedure (مثل <code>BorrowingDto</code> الذي يجلب اسم الكتاب واسم العضو والغرامة معاً)، والـ <strong>Request DTO</strong> يمثل فقط الحقول المسموح للعميل إرسالها مع قيود التحقق مثل <code>[Required]</code> و<code>[Range]</code> (مثل <code>CreatePublisherRequest</code>).</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q">س9: كيف تشتغل حماية الـ Endpoints؟ لو عضو حاول يحذف كتاب شو بصير؟</div>
+    <div class="qa-a">نستخدم Role-Based Access Control عبر <code>[Authorize(Roles = "Admin")]</code> على <code>BooksController.Delete</code>. عند وصول الطلب، <code>UseAuthentication</code> يقرأ الـ Role Claim من الـ JWT، ثم <code>UseAuthorization</code> يرفضه بـ <strong>403 Forbidden</strong> عبر حدث <code>OnForbidden</code> بصيغة <code>ApiResponse.Fail</code> موحدة.</div>
+  </div>
+
+  <div class="qa-card">
+    <div class="qa-q">س10: كيف تخزنون وتعرضون صور أغلفة الكتب بشكل آمن؟</div>
+    <div class="qa-a">في <code>BooksController.UploadCover</code> نفحص وجود الكتاب، ثم نفحص أن الحجم &le; 5 MB والامتداد ضمن القائمة البيضاء (<code>.jpg, .png, .webp...</code>)، نحذف الغلاف القديم من القرص، نولّد اسماً فريداً بـ <code>Guid</code>، نحفظ الصورة في <code>wwwroot/images/covers/</code> ونخزن اسمها في DB. وعند العرض، يقوم <code>app.UseStaticFiles()</code> بخدمة الصورة مباشرة على <code>/images/covers/filename</code>.</div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+const sections = document.querySelectorAll('section[id]');
+const links = document.querySelectorAll('.sidebar a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector(`.sidebar a[href="#${e.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin: '-25% 0px -65% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

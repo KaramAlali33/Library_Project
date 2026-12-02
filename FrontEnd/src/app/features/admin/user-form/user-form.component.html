@@ -1,0 +1,98 @@
+<div class="crud-form-page" dir="rtl">
+
+  <div class="form-container">
+    <div class="form-header">
+      <div class="header-text">
+        <h1 class="page-title">
+          <span>{{ isEditMode() ? 'تعديل حساب المستخدم' : 'إنشاء حساب مستخدم جديد' }}</span>
+          <i class="bi" [class.bi-pencil]="isEditMode()" [class.bi-person-plus]="!isEditMode()"></i>
+        </h1>
+        <p class="page-subtitle">تعيين اسم الدخول، كلمة المرور، ونوع الصلاحية في النظام</p>
+      </div>
+
+      <a routerLink="/admin/users" class="btn-back">
+        <i class="bi bi-arrow-right ms-1"></i>
+        <span>العودة للمستخدمين</span>
+      </a>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>جارٍ تحميل بيانات الحساب...</p>
+      </div>
+    }
+
+    @if (!loading()) {
+      <div class="form-card">
+        <form [formGroup]="form" (ngSubmit)="submit()" class="simple-form" novalidate>
+
+          <div class="form-group">
+            <label class="form-label">اسم المستخدم (Username) <span class="required">*</span></label>
+            <input
+              type="text"
+              formControlName="username"
+              class="form-input"
+              [class.is-invalid]="f['username'].invalid && f['username'].touched"
+              placeholder="مثال: admin_karam"
+              dir="ltr"
+            />
+            @if (f['username'].invalid && f['username'].touched) {
+              <span class="form-error">اسم المستخدم مطلوب (3 أحرف على الأقل)</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              كلمة المرور
+              <span class="required" *ngIf="!isEditMode()">*</span>
+              <span class="optional-hint" *ngIf="isEditMode()">(اتركها فارغة إذا كنت لا ترغب بتغييرها)</span>
+            </label>
+            <input
+              type="password"
+              formControlName="password"
+              class="form-input"
+              placeholder="6 أحرف على الأقل"
+              dir="ltr"
+            />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">نوع الصلاحية / الدور <span class="required">*</span></label>
+              <select formControlName="roleId" class="form-select">
+                <option [value]="1">مسؤول النظام (Admin) - صلاحيات كاملة</option>
+                <option [value]="2">عضو مكتبة (Member) - استعارة وتصفح فقط</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">ربط بسجل عضو (اختياري)</label>
+              <select formControlName="memberId" class="form-select">
+                <option value="">-- بدون ربط بعضو --</option>
+                @for (m of members(); track m.memberId) {
+                  <option [value]="m.memberId">{{ m.fullName }} ({{ m.email }})</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-submit" [disabled]="submitting()">
+              @if (submitting()) {
+                <span class="spinner-sm"></span>
+                <span>جارٍ الحفظ...</span>
+              } @else {
+                <i class="bi bi-check2-circle ms-1"></i>
+                <span>{{ isEditMode() ? 'حفظ التعديلات' : 'إنشاء الحساب' }}</span>
+              }
+            </button>
+            <a routerLink="/admin/users" class="btn-cancel">إلغاء</a>
+          </div>
+
+        </form>
+      </div>
+    }
+  </div>
+
+</div>

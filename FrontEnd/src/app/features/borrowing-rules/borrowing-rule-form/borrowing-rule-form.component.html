@@ -1,0 +1,106 @@
+<div class="crud-form-page" dir="rtl">
+
+  <div class="form-container">
+    <div class="form-header">
+      <div class="header-text">
+        <h1 class="page-title">
+          <span>{{ isEditMode() ? 'تعديل قاعدة الإعارة' : 'إضافة قاعدة إعارة جديدة' }}</span>
+          <i class="bi" [class.bi-pencil]="isEditMode()" [class.bi-plus-circle]="!isEditMode()"></i>
+        </h1>
+        <p class="page-subtitle">ضبط فترة الإعارة المسموحة، الحد الأقصى للكتب، والغرامات المالية</p>
+      </div>
+
+      <a routerLink="/admin/borrowing-rules" class="btn-back">
+        <i class="bi bi-arrow-right ms-1"></i>
+        <span>العودة للقواعد</span>
+      </a>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>جارٍ تحميل بيانات القاعدة...</p>
+      </div>
+    }
+
+    @if (!loading()) {
+      <div class="form-card">
+        <form [formGroup]="form" (ngSubmit)="submit()" class="simple-form" novalidate>
+
+          <div class="form-group">
+            <label class="form-label">اسم / مسمى القاعدة <span class="required">*</span></label>
+            <input
+              type="text"
+              formControlName="ruleName"
+              class="form-input"
+              [class.is-invalid]="f['ruleName'].invalid && f['ruleName'].touched"
+              placeholder="مثال: القاعدة القياسية للاستعارة"
+            />
+            @if (f['ruleName'].invalid && f['ruleName'].touched) {
+              <span class="form-error">مسمى القاعدة مطلوب</span>
+            }
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">المدة القصوى للاستعارة (بالأيام) <span class="required">*</span></label>
+              <input
+                type="number"
+                formControlName="maxBorrowDays"
+                class="form-input"
+                min="1"
+                max="90"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">الحد الأقصى للكتب لكل عضو <span class="required">*</span></label>
+              <input
+                type="number"
+                formControlName="maxBooksPerMember"
+                class="form-input"
+                min="1"
+                max="20"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">قيمة غرامة التأخير اليومية (د.أ) <span class="required">*</span></label>
+            <input
+              type="number"
+              step="0.25"
+              formControlName="finePerDay"
+              class="form-input"
+              min="0"
+            />
+            <span class="field-hint">تحتسب هذه القيمة تلقائياً عن كل يوم تأخير بعد موعد الإرجاع المقرر.</span>
+          </div>
+
+          <div class="checkbox-toggle-box">
+            <label class="toggle-label">
+              <input type="checkbox" formControlName="isActive" class="form-checkbox" />
+              <span class="font-bold">تفعيل هذه القاعدة في النظام</span>
+            </label>
+            <p class="toggle-desc">تفعيل هذه القاعدة يجعلها القاعدة المعتمدة التي تنطبق على جميع طلبات الاستعارة الجديدة.</p>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-submit" [disabled]="submitting()">
+              @if (submitting()) {
+                <span class="spinner-sm"></span>
+                <span>جارٍ الحفظ...</span>
+              } @else {
+                <i class="bi bi-check2-circle ms-1"></i>
+                <span>{{ isEditMode() ? 'حفظ التعديلات' : 'إنشاء القاعدة' }}</span>
+              }
+            </button>
+            <a routerLink="/admin/borrowing-rules" class="btn-cancel">إلغاء</a>
+          </div>
+
+        </form>
+      </div>
+    }
+  </div>
+
+</div>

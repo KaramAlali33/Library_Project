@@ -1,0 +1,72 @@
+<div class="crud-form-page" dir="rtl">
+
+  <div class="form-container">
+    <div class="form-header">
+      <div class="header-text">
+        <h1 class="page-title">
+          <span>{{ isEditMode() ? 'تعديل التصنيف' : 'إضافة تصنيف جديد' }}</span>
+          <i class="bi" [class.bi-pencil]="isEditMode()" [class.bi-plus-circle]="!isEditMode()"></i>
+        </h1>
+        <p class="page-subtitle">أدخل اسم التصنيف والوصف التوضيحي لمجال الكتب التابعة له</p>
+      </div>
+
+      <a routerLink="/admin/categories" class="btn-back">
+        <i class="bi bi-arrow-right ms-1"></i>
+        <span>العودة للتصنيفات</span>
+      </a>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>جارٍ تحميل بيانات التصنيف...</p>
+      </div>
+    }
+
+    @if (!loading()) {
+      <div class="form-card">
+        <form [formGroup]="form" (ngSubmit)="submit()" class="simple-form" novalidate>
+
+          <div class="form-group">
+            <label class="form-label">اسم التصنيف <span class="required">*</span></label>
+            <input
+              type="text"
+              formControlName="name"
+              class="form-input"
+              [class.is-invalid]="f['name'].invalid && f['name'].touched"
+              placeholder="مثال: الذكاء الاصطناعي، التاريخ الإسلامي..."
+            />
+            @if (f['name'].invalid && f['name'].touched) {
+              <span class="form-error">اسم التصنيف مطلوب</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">الوصف التوضيحي للتصنيف</label>
+            <textarea
+              formControlName="description"
+              class="form-textarea"
+              rows="4"
+              placeholder="وصف مختصر للكتب والمواضيع التي يشملها هذا القسم..."
+            ></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-submit" [disabled]="submitting()">
+              @if (submitting()) {
+                <span class="spinner-sm"></span>
+                <span>جارٍ الحفظ...</span>
+              } @else {
+                <i class="bi bi-check2-circle ms-1"></i>
+                <span>{{ isEditMode() ? 'حفظ التعديل' : 'إضافة التصنيف' }}</span>
+              }
+            </button>
+            <a routerLink="/admin/categories" class="btn-cancel">إلغاء</a>
+          </div>
+
+        </form>
+      </div>
+    }
+  </div>
+
+</div>

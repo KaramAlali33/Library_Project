@@ -1,0 +1,97 @@
+<div class="crud-page" dir="rtl">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        <span>إدارة تصنيفات الكتب</span>
+        <i class="bi bi-tags text-accent ms-2"></i>
+      </h1>
+      <p class="page-subtitle">تنظيم وتقسيم محتويات المكتبة إلى فئات وتصنيفات معرفية محددة</p>
+    </div>
+
+    <a routerLink="/admin/categories/new" class="btn-create">
+      <i class="bi bi-plus-lg ms-1"></i>
+      <span>إضافة تصنيف جديد</span>
+    </a>
+  </div>
+
+  <!-- Search & Toolbar -->
+  <div class="toolbar-box">
+    <div class="search-box">
+      <i class="bi bi-search search-icon"></i>
+      <input
+        type="text"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event)"
+        placeholder="ابحث بالاسم أو وصف التصنيف..."
+        class="search-input"
+      />
+      @if (searchTerm()) {
+        <button (click)="searchTerm.set('')" class="btn-clear"><i class="bi bi-x-lg"></i></button>
+      }
+    </div>
+    <span class="count-badge">العدد: {{ filteredCategories().length }}</span>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>جارٍ تحميل التصنيفات...</p>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!loading() && filteredCategories().length === 0) {
+    <div class="empty-state">
+      <i class="bi bi-tags empty-icon text-muted"></i>
+      <h3>لا توجد تصنيفات مسجلة</h3>
+      <p>يمكنك البدء بإضافة أول تصنيف للكتب في المكتبة.</p>
+      <a routerLink="/admin/categories/new" class="btn-primary mt-2">إضافة تصنيف</a>
+    </div>
+  }
+
+  <!-- Categories Table -->
+  @if (!loading() && filteredCategories().length > 0) {
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>اسم التصنيف</th>
+            <th>الوصف</th>
+            <th>الكتب المرتبطة</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cat of filteredCategories(); track cat.categoryId) {
+            <tr>
+              <td class="font-bold text-muted">{{ cat.categoryId }}</td>
+              <td class="font-bold text-primary">{{ cat.name || cat.categoryName }}</td>
+              <td class="desc-cell">{{ cat.description || '—' }}</td>
+              <td>
+                <a [routerLink]="['/admin/books']" [queryParams]="{ categoryId: cat.categoryId }" class="btn-filter-books">
+                  <i class="bi bi-book ms-1"></i>
+                  <span>عرض كتب القسم</span>
+                </a>
+              </td>
+              <td>
+                <div class="actions-group">
+                  <a [routerLink]="['/admin/categories', cat.categoryId, 'edit']" class="btn-icon btn-edit" title="تعديل">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <button (click)="deleteCategory(cat)" class="btn-icon btn-delete" title="حذف">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</div>

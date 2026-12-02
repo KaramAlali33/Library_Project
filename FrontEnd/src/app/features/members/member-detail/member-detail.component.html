@@ -1,0 +1,115 @@
+<div class="member-detail-page" dir="rtl">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        <span>ملف العضو وسجل الاستعارات</span>
+        <i class="bi bi-person-badge text-accent ms-2"></i>
+      </h1>
+      <p class="page-subtitle">تفاصيل حساب العضو، تاريخ الانضمام، وكافة الكتب المستعارة</p>
+    </div>
+
+    <div class="header-actions">
+      <a [routerLink]="['/admin/members', member()?.memberId, 'edit']" class="btn-edit" *ngIf="member()">
+        <i class="bi bi-pencil ms-1"></i>
+        <span>تعديل الحساب</span>
+      </a>
+      <a routerLink="/admin/members" class="btn-back">
+        <i class="bi bi-arrow-right ms-1"></i>
+        <span>العودة للأعضاء</span>
+      </a>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>جارٍ تحميل بيانات العضو...</p>
+    </div>
+  }
+
+  @if (!loading() && member(); as m) {
+    <!-- Member Info Card -->
+    <div class="profile-card">
+      <div class="profile-avatar">
+        <i class="bi bi-person-circle"></i>
+      </div>
+      <div class="profile-info">
+        <div class="profile-top">
+          <h2 class="profile-name">{{ m.fullName }}</h2>
+          <span class="status-pill" [class.status-active]="m.status === 'Active'" [class.status-inactive]="m.status !== 'Active'">
+            {{ m.status === 'Active' ? 'حساب نشط' : 'حساب موقوف' }}
+          </span>
+        </div>
+
+        <div class="profile-meta-grid">
+          <div class="meta-item">
+            <span class="meta-label">البريد الإلكتروني:</span>
+            <span class="meta-val" dir="ltr">{{ m.email }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">رقم الهاتف:</span>
+            <span class="meta-val" dir="ltr">{{ m.phone || '—' }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">العنوان:</span>
+            <span class="meta-val">{{ m.address || '—' }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">تاريخ التسجيل:</span>
+            <span class="meta-val">{{ m.membershipDate ? (m.membershipDate | date:'yyyy/MM/dd') : '—' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Borrowings History of this member -->
+    <div class="history-section">
+      <h3 class="section-title">
+        <i class="bi bi-clock-history ms-1 text-primary"></i>
+        <span>سجل استعارات العضو ({{ borrowings().length }})</span>
+      </h3>
+
+      @if (borrowings().length === 0) {
+        <div class="empty-box">
+          <p class="text-muted">لم يسجل هذا العضو أي عمليات استعارة حتى الآن.</p>
+        </div>
+      } @else {
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الكتاب</th>
+                <th>تاريخ الطلب</th>
+                <th>تاريخ الاستعارة</th>
+                <th>موعد الاستحقاق</th>
+                <th>تاريخ الإرجاع</th>
+                <th>الحالة</th>
+                <th>الغرامة</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (b of borrowings(); track b.borrowingId) {
+                <tr [class.row-overdue]="b.status === 'Overdue'">
+                  <td>{{ b.borrowingId }}</td>
+                  <td class="font-bold text-primary">{{ b.bookTitle }}</td>
+                  <td>{{ b.requestDate | date:'yyyy/MM/dd' }}</td>
+                  <td>{{ b.borrowDate ? (b.borrowDate | date:'yyyy/MM/dd') : '—' }}</td>
+                  <td>{{ b.dueDate ? (b.dueDate | date:'yyyy/MM/dd') : '—' }}</td>
+                  <td>{{ b.returnDate ? (b.returnDate | date:'yyyy/MM/dd') : '—' }}</td>
+                  <td>
+                    <span class="status-badge" [ngClass]="b.status.toLowerCase()">{{ b.status }}</span>
+                  </td>
+                  <td>{{ b.fineAmount > 0 ? (b.fineAmount + ' د.أ') : '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+</div>

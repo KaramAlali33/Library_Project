@@ -1,0 +1,35 @@
+<aside class="sidebar" dir="rtl">
+
+  <!-- Brand -->
+  <div class="sidebar-brand">
+    <img src="assets/logo2.png" alt="مدارك" class="sidebar-logo" />
+    <div class="sidebar-brand-text">
+      <span class="sidebar-name">مدارك</span>
+      <span class="sidebar-role">لوحة المسؤول</span>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="sidebar-nav">
+    @for (item of navItems; track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        class="nav-item"
+      >
+        <i class="nav-icon bi {{ item.icon }}"></i>
+        <span class="nav-label">{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <!-- User Info -->
+  <div class="sidebar-user">
+    <div class="user-avatar">{{ auth.currentUser()?.username?.charAt(0)?.toUpperCase() }}</div>
+    <div class="user-info">
+      <span class="user-name">{{ auth.currentUser()?.fullName || auth.currentUser()?.username }}</span>
+      <span class="user-role">مسؤول النظام</span>
+    </div>
+  </div>
+
+</aside>

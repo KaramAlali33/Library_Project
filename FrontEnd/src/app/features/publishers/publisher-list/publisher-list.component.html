@@ -1,0 +1,99 @@
+<div class="crud-page" dir="rtl">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        <span>إدارة دور النشر والمطابع</span>
+        <i class="bi bi-building text-accent ms-2"></i>
+      </h1>
+      <p class="page-subtitle">قائمة دور النشر المسجلة، العناوين، ومعلومات الاتصال الرسمية</p>
+    </div>
+
+    <a routerLink="/admin/publishers/new" class="btn-create">
+      <i class="bi bi-plus-lg ms-1"></i>
+      <span>إضافة دار نشر جديدة</span>
+    </a>
+  </div>
+
+  <!-- Search & Toolbar -->
+  <div class="toolbar-box">
+    <div class="search-box">
+      <i class="bi bi-search search-icon"></i>
+      <input
+        type="text"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event)"
+        placeholder="ابحث باسم دار النشر، العنوان، أو رقم الهاتف..."
+        class="search-input"
+      />
+      @if (searchTerm()) {
+        <button (click)="searchTerm.set('')" class="btn-clear"><i class="bi bi-x-lg"></i></button>
+      }
+    </div>
+    <span class="count-badge">دور النشر: {{ filteredPublishers().length }}</span>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>جارٍ تحميل بيانات دور النشر...</p>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!loading() && filteredPublishers().length === 0) {
+    <div class="empty-state">
+      <i class="bi bi-building empty-icon text-muted"></i>
+      <h3>لا توجد دور نشر مسجلة</h3>
+      <p>قم بإضافة دور النشر لتتمكن من ربطها بالكتب الصادرة عنها.</p>
+      <a routerLink="/admin/publishers/new" class="btn-primary mt-2">إضافة دار نشر</a>
+    </div>
+  }
+
+  <!-- Publishers Table -->
+  @if (!loading() && filteredPublishers().length > 0) {
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>اسم دار النشر</th>
+            <th>العنوان والمدينة</th>
+            <th>رقم الهاتف</th>
+            <th>الكتب المرتبطة</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (pub of filteredPublishers(); track pub.publisherId) {
+            <tr>
+              <td class="font-bold text-muted">{{ pub.publisherId }}</td>
+              <td class="font-bold text-primary">{{ pub.name || pub.publisherName }}</td>
+              <td>{{ pub.address || '—' }}</td>
+              <td dir="ltr" class="text-right">{{ pub.phone || '—' }}</td>
+              <td>
+                <a [routerLink]="['/admin/books']" [queryParams]="{ publisherId: pub.publisherId }" class="btn-filter-books">
+                  <i class="bi bi-book ms-1"></i>
+                  <span>إصدارات الدار</span>
+                </a>
+              </td>
+              <td>
+                <div class="actions-group">
+                  <a [routerLink]="['/admin/publishers', pub.publisherId, 'edit']" class="btn-icon btn-edit" title="تعديل">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <button (click)="deletePublisher(pub)" class="btn-icon btn-delete" title="حذف">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</div>

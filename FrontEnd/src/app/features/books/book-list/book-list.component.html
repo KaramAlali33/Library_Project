@@ -1,0 +1,182 @@
+<div class="books-page" dir="rtl">
+
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-text">
+      <h1 class="page-title">
+        <span>مكتبة مدارك</span>
+        <i class="bi bi-book text-accent ms-2"></i>
+      </h1>
+      <p class="page-subtitle">استكشف وتصفح جميع الكتب المتاحة، واستخدم الفلاتر للوصول السريع إلى طلبك</p>
+    </div>
+
+    @if (isAdminView()) {
+      <a routerLink="/admin/books/new" class="btn-create">
+        <i class="bi bi-plus-lg ms-1"></i>
+        <span>إضافة كتاب جديد</span>
+      </a>
+    }
+  </div>
+
+  <!-- Filters & Search Toolbar -->
+  <div class="toolbar-card">
+    <div class="search-row">
+      <!-- Search Input -->
+      <div class="search-input-box">
+        <span class="search-icon"><i class="bi bi-search"></i></span>
+        <input
+          type="text"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
+          placeholder="ابحث بالعنوان، اسم المؤلف، دار النشر، أو ISBN..."
+          class="search-input"
+        />
+        @if (searchTerm()) {
+          <button (click)="searchTerm.set('')" class="btn-clear-search">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        }
+      </div>
+
+      <!-- Sort Dropdown -->
+      <div class="filter-group sort-group">
+        <label class="filter-label">ترتيب حسب:</label>
+        <select [ngModel]="selectedSort()" (ngModelChange)="onSortChange($event)" class="filter-select">
+          <option value="title-asc">العنوان (أ - ي)</option>
+          <option value="title-desc">العنوان (ي - أ)</option>
+          <option value="year-desc">سنة النشر (الأحدث أولاً)</option>
+          <option value="year-asc">سنة النشر (الأقدم أولاً)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Filter Dropdowns Row -->
+    <div class="filters-row">
+      <!-- Category Filter -->
+      <div class="filter-group">
+        <label class="filter-label">التصنيف:</label>
+        <select [ngModel]="selectedCategory() ?? ''" (ngModelChange)="onCategoryChange($event)" class="filter-select">
+          <option value="">جميع التصنيفات</option>
+          @for (c of categories(); track c.categoryId) {
+            <option [value]="c.categoryId">{{ c.name || c.categoryName }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Publisher Filter -->
+      <div class="filter-group">
+        <label class="filter-label">دار النشر:</label>
+        <select [ngModel]="selectedPublisher() ?? ''" (ngModelChange)="onPublisherChange($event)" class="filter-select">
+          <option value="">جميع دور النشر</option>
+          @for (p of publishers(); track p.publisherId) {
+            <option [value]="p.publisherId">{{ p.name || p.publisherName }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Availability Filter -->
+      <div class="filter-group">
+        <label class="filter-label">حالة التوفر:</label>
+        <select [ngModel]="selectedAvailability()" (ngModelChange)="onAvailabilityChange($event)" class="filter-select">
+          <option value="all">الكل (المتاح والمعار)</option>
+          <option value="available">الكتب المتاحة فقط</option>
+          <option value="unavailable">الكتب غير المتاحة (معارة)</option>
+        </select>
+      </div>
+
+      <!-- Reset button -->
+      <button (click)="resetFilters()" class="btn-reset-filters" title="إعادة ضبط الفلاتر">
+        <i class="bi bi-arrow-counterclockwise ms-1"></i>
+        <span>إعادة ضبط</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Results Count -->
+  <div class="results-bar">
+    <span class="count-badge">عدد الكتب المطابقة: {{ filteredBooks().length }}</span>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>جارٍ تحميل الكتب...</p>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!loading() && filteredBooks().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon"><i class="bi bi-search text-muted"></i></div>
+      <h3 class="empty-title">لا توجد كتب تطابق معايير البحث أو الفلاتر المحددة</h3>
+      <p class="empty-desc">جرّب تغيير كلمات البحث، أو إلغاء بعض الفلاتر لعرض نتائج أكثر.</p>
+      <button (click)="resetFilters()" class="btn-primary">إلغاء جميع الفلاتر</button>
+    </div>
+  }
+
+  <!-- Books Grid -->
+  @if (!loading() && filteredBooks().length > 0) {
+    <div class="books-grid">
+      @for (book of filteredBooks(); track book.bookId) {
+        <div class="book-card">
+          <!-- Cover -->
+          <div class="book-cover-container">
+            <img [src]="getCoverUrl(book.coverImage)" [alt]="book.title" class="book-cover-img" (error)="onImgError($event)"/>
+
+            <!-- Badges -->
+            <div class="badges-wrapper">
+              <span class="badge availability-badge" [class.badge-success]="book.availableCopies > 0" [class.badge-danger]="book.availableCopies <= 0">
+                {{ book.availableCopies > 0 ? ('متوفر (' + book.availableCopies + ')') : 'غير متوفر' }}
+              </span>
+              @if (book.isFeatured) {
+                <span class="badge badge-featured">
+                  <i class="bi bi-star-fill text-warning ms-1"></i> مميز
+                </span>
+              }
+            </div>
+          </div>
+
+          <!-- Body -->
+          <div class="book-card-body">
+            <span class="book-category-tag">{{ book.categoryName || 'غير مصنف' }}</span>
+            <h3 class="book-card-title" [title]="book.title">{{ book.title }}</h3>
+
+            <div class="book-card-meta">
+              @if (book.authorsList) {
+                <span class="meta-item"><i class="bi bi-pen ms-1"></i> {{ book.authorsList }}</span>
+              }
+              <span class="meta-item"><i class="bi bi-building ms-1"></i> {{ book.publisherName || 'غير محدد' }}</span>
+              @if (book.publicationYear) {
+                <span class="meta-item"><i class="bi bi-calendar-event ms-1"></i> {{ book.publicationYear }}</span>
+              }
+              @if (book.isbn) {
+                <span class="meta-item"><i class="bi bi-upc-scan ms-1"></i> {{ book.isbn }}</span>
+              }
+            </div>
+
+            <!-- Footer & Actions -->
+            <div class="book-card-footer">
+              <a [routerLink]="getBookDetailUrl(book.bookId)" class="btn-view-details">
+                <span>عرض التفاصيل</span>
+                <i class="bi bi-arrow-left ms-1"></i>
+              </a>
+
+              @if (isAdminView()) {
+                <div class="admin-actions">
+                  <a [routerLink]="['/admin/books', book.bookId, 'edit']" class="btn-icon btn-edit" title="تعديل الكتاب">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <button (click)="deleteBook(book, $event)" class="btn-icon btn-delete" title="حذف الكتاب">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+</div>

@@ -1,0 +1,61 @@
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  background-color: var(--color-charcoal-navy);
+  color: var(--text-on-primary);
+  padding: 0.75rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow-md);
+  border-bottom: 2px solid var(--color-dusty-pink);
+}
+
+.brand-container {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.brand-logo {
+  height: 46px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  background-color: #ffffff;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+}
+
+.brand-divider {
+  color: rgba(203, 183, 186, 0.5);
+  font-size: 1.1rem;
+}
+
+.brand-subtitle {
+  font-size: 0.9rem;
+  color: var(--color-dusty-pink);
+  font-weight: 500;
+}
+
+.header-status .badge {
+  background-color: rgba(203, 183, 186, 0.15);
+  color: var(--color-dusty-pink);
+  border: 1px solid var(--color-dusty-pink);
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.app-main {
+  flex: 1;
+  padding: 2rem;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+}

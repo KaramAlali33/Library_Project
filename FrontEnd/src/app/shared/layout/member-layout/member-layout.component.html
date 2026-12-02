@@ -1,0 +1,41 @@
+<div class="member-layout" dir="rtl">
+
+  <!-- Top Navbar -->
+  <header class="member-navbar">
+    <div class="navbar-container">
+
+      <!-- Brand -->
+      <a routerLink="/portal" class="navbar-brand">
+        <img src="assets/logo2.png" alt="مدارك" class="navbar-logo" />
+        <span class="navbar-name">مدارك</span>
+      </a>
+
+      <!-- Nav Links -->
+      <nav class="navbar-nav">
+        <a routerLink="/portal/books" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-book me-1"></i> تصفح الكتب
+        </a>
+        <a routerLink="/portal/my-borrowings" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-journal-check me-1"></i> استعاراتي
+        </a>
+      </nav>
+
+      <!-- User Actions -->
+      <div class="navbar-user">
+        <span class="user-greeting">مرحباً، {{ auth.currentUser()?.fullName || auth.currentUser()?.username }}</span>
+        <button class="btn-logout" (click)="logout()">
+          <span>خروج</span>
+          <i class="bi bi-box-arrow-left"></i>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Page Content -->
+  <main class="member-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <app-toast></app-toast>
+</div>

@@ -1,0 +1,246 @@
+<div class="book-form-page" dir="rtl">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-text">
+      <h1 class="page-title">
+        <span>{{ isEditMode() ? 'تعديل بيانات الكتاب' : 'إضافة كتاب جديد للمكتبة' }}</span>
+        <i class="bi" [class.bi-pencil-square]="isEditMode()" [class.bi-plus-circle]="!isEditMode()"></i>
+      </h1>
+      <p class="page-subtitle">يرجى تعبئة الحقول المطلوبة ورفع غلاف الكتاب للتوثيق في النظام</p>
+    </div>
+
+    <a routerLink="/admin/books" class="btn-back">
+      <i class="bi bi-arrow-right ms-1"></i>
+      <span>العودة لقائمة الكتب</span>
+    </a>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>جارٍ تحميل بيانات الكتاب...</p>
+    </div>
+  }
+
+  @if (!loading()) {
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form-layout" novalidate>
+
+      <div class="form-grid">
+
+        <!-- Right / Main Details Column -->
+        <div class="form-card">
+          <h3 class="card-section-title">
+            <i class="bi bi-info-circle ms-1 text-primary"></i>
+            <span>البيانات الأساسية للكتاب</span>
+          </h3>
+
+          <!-- Title -->
+          <div class="form-group">
+            <label class="form-label">عنوان الكتاب <span class="required">*</span></label>
+            <input
+              type="text"
+              formControlName="title"
+              class="form-input"
+              [class.is-invalid]="f['title'].invalid && f['title'].touched"
+              placeholder="مثال: مقدمة في علوم البيانات والخوارزميات"
+            />
+            @if (f['title'].invalid && f['title'].touched) {
+              <span class="form-error">عنوان الكتاب مطلوب (حرفان على الأقل)</span>
+            }
+          </div>
+
+          <!-- ISBN & Year Row -->
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">الرقم الدولي المعياري (ISBN) <span class="required">*</span></label>
+              <input
+                type="text"
+                formControlName="isbn"
+                class="form-input"
+                [class.is-invalid]="f['isbn'].invalid && f['isbn'].touched"
+                placeholder="مثال: 978-0-123456-47-2"
+                dir="ltr"
+              />
+              @if (f['isbn'].invalid && f['isbn'].touched) {
+                <span class="form-error">الرقم المعياري مطلوب</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">سنة النشر <span class="required">*</span></label>
+              <input
+                type="number"
+                formControlName="publicationYear"
+                class="form-input"
+                [class.is-invalid]="f['publicationYear'].invalid && f['publicationYear'].touched"
+                placeholder="2024"
+              />
+              @if (f['publicationYear'].invalid && f['publicationYear'].touched) {
+                <span class="form-error">أدخل سنة نشر صحيحة</span>
+              }
+            </div>
+          </div>
+
+          <!-- Category & Publisher Row -->
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">التصنيف <span class="required">*</span></label>
+              <select
+                formControlName="categoryId"
+                class="form-select"
+                [class.is-invalid]="f['categoryId'].invalid && f['categoryId'].touched"
+              >
+                <option value="">-- اختر التصنيف --</option>
+                @for (cat of categories(); track cat.categoryId) {
+                  <option [value]="cat.categoryId">{{ cat.name || cat.categoryName }}</option>
+                }
+              </select>
+              @if (f['categoryId'].invalid && f['categoryId'].touched) {
+                <span class="form-error">يرجى تحديد تصنيف الكتاب</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">دار النشر <span class="required">*</span></label>
+              <select
+                formControlName="publisherId"
+                class="form-select"
+                [class.is-invalid]="f['publisherId'].invalid && f['publisherId'].touched"
+              >
+                <option value="">-- اختر دار النشر --</option>
+                @for (pub of publishers(); track pub.publisherId) {
+                  <option [value]="pub.publisherId">{{ pub.name || pub.publisherName }}</option>
+                }
+              </select>
+              @if (f['publisherId'].invalid && f['publisherId'].touched) {
+                <span class="form-error">يرجى تحديد دار النشر</span>
+              }
+            </div>
+          </div>
+
+          <!-- Authors Multi-selector -->
+          <div class="form-group">
+            <label class="form-label">المؤلفون <span class="required">*</span> (اختر مؤلفاً واحداً أو أكثر):</label>
+            <div class="authors-selection-box">
+              @for (author of authors(); track author.authorId) {
+                <label class="author-checkbox-chip" [class.selected]="isAuthorSelected(author.authorId)">
+                  <input
+                    type="checkbox"
+                    [checked]="isAuthorSelected(author.authorId)"
+                    (change)="onAuthorToggle(author.authorId)"
+                    class="hidden-checkbox"
+                  />
+                  <i class="bi" [class.bi-check2-square]="isAuthorSelected(author.authorId)" [class.bi-square]="!isAuthorSelected(author.authorId)"></i>
+                  <span>{{ author.name || author.authorName }}</span>
+                </label>
+              }
+            </div>
+            @if (selectedAuthorIds().length === 0 && form.touched) {
+              <span class="form-error">يجب تحديد مؤلف واحد على الأقل</span>
+            }
+          </div>
+
+          <!-- Description -->
+          <div class="form-group">
+            <label class="form-label">نبذة ومقدمة عن الكتاب</label>
+            <textarea
+              formControlName="description"
+              class="form-textarea"
+              rows="4"
+              placeholder="اكتب وصفاً مختصراً لمحتوى الكتاب ومواضيعه الرئيسية..."
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Left / Inventory & Cover Column -->
+        <div class="side-column">
+
+          <!-- Inventory Card -->
+          <div class="form-card">
+            <h3 class="card-section-title">
+              <i class="bi bi-stack ms-1 text-primary"></i>
+              <span>النسخ والمخزون</span>
+            </h3>
+
+            <div class="form-group">
+              <label class="form-label">إجمالي النسخ المقتناة <span class="required">*</span></label>
+              <input
+                type="number"
+                formControlName="totalCopies"
+                class="form-input"
+                min="1"
+              />
+            </div>
+
+            @if (isEditMode()) {
+              <div class="form-group">
+                <label class="form-label">النسخ المتوفرة حالياً للإعارة <span class="required">*</span></label>
+                <input
+                  type="number"
+                  formControlName="availableCopies"
+                  class="form-input"
+                  min="0"
+                />
+              </div>
+            }
+
+            <!-- Featured Toggle -->
+            <div class="featured-toggle-box">
+              <label class="checkbox-label">
+                <input type="checkbox" formControlName="isFeatured" class="form-checkbox" />
+                <span class="font-bold">تعيين كـ "كتاب مميز"</span>
+              </label>
+              <p class="toggle-hint">سيظهر هذا الكتاب في قسم المختارات والكتب المميزة بالصفحة الرئيسية.</p>
+            </div>
+          </div>
+
+          <!-- Cover Image Upload Card -->
+          <div class="form-card">
+            <h3 class="card-section-title">
+              <i class="bi bi-image ms-1 text-primary"></i>
+              <span>غلاف الكتاب</span>
+            </h3>
+
+            <div class="cover-upload-area">
+              @if (coverPreviewUrl()) {
+                <div class="cover-preview-wrapper">
+                  <img [src]="coverPreviewUrl()" alt="معاينة الغلاف" class="cover-preview-img" />
+                  <button type="button" (click)="removeCover()" class="btn-remove-cover" title="حذف الصورة">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              } @else {
+                <label class="upload-dropzone">
+                  <i class="bi bi-cloud-arrow-up upload-icon"></i>
+                  <span class="upload-text">اضغط لاختيار صورة الغلاف</span>
+                  <span class="upload-hint">JPG, PNG, WEBP (حجم أقصى 5 ميجابايت)</span>
+                  <input type="file" (change)="onFileSelected($event)" accept="image/*" class="file-input-hidden" />
+                </label>
+              }
+            </div>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="actions-card">
+            <button type="submit" class="btn-submit" [disabled]="submitting()">
+              @if (submitting()) {
+                <span class="spinner-sm"></span>
+                <span>جارٍ حفظ البيانات...</span>
+              } @else {
+                <i class="bi bi-check2-circle ms-1"></i>
+                <span>{{ isEditMode() ? 'حفظ التعديلات' : 'إضافة الكتاب الآن' }}</span>
+              }
+            </button>
+
+            <a routerLink="/admin/books" class="btn-cancel">إلغاء</a>
+          </div>
+
+        </div>
+
+      </div>
+
+    </form>
+  }
+
+</div>

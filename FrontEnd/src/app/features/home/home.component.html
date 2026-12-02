@@ -1,0 +1,193 @@
+<div class="home-page" dir="rtl">
+
+  <!-- Hero Section with Search -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <span class="hero-badge"><i class="bi bi-stars ms-1"></i> مرحباً بك في عالم المعرفة</span>
+      <h1 class="hero-title">اكتشف آلاف الكتب واستعرها بضغطة زر</h1>
+      <p class="hero-subtitle">
+        تصفح أحدث الإصدارات، واستكشف الكتب بحسب التصنيف والمؤلف ودار النشر في بيئة مكتبية رقمية متكاملة.
+      </p>
+
+      <!-- Search Bar -->
+      <form class="hero-search-box" (ngSubmit)="onSearch()">
+        <div class="search-input-group">
+          <span class="search-icon"><i class="bi bi-search"></i></span>
+          <input
+            type="text"
+            [(ngModel)]="searchQuery"
+            name="searchQuery"
+            placeholder="ابحث بالعنوان، اسم المؤلف، أو الرقم المعياري (ISBN)..."
+            class="search-input"
+          />
+        </div>
+
+        <select [(ngModel)]="selectedCategory" name="selectedCategory" class="search-category-select">
+          <option value="">جميع التصنيفات</option>
+          @for (cat of categories(); track cat.categoryId) {
+            <option [value]="cat.categoryId">{{ cat.name || cat.categoryName }}</option>
+          }
+        </select>
+
+        <button type="submit" class="btn-search">ابحث الآن</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Categories Section -->
+  <section id="categories-section" class="section categories-section">
+    <div class="section-container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">تصنيفات الكتب</h2>
+          <p class="section-desc">تصفح الكتب حسب مجال اهتمامك وشغفك</p>
+        </div>
+        <a routerLink="/books" class="view-all-link">عرض كل الكتب &larr;</a>
+      </div>
+
+      <div class="categories-grid">
+        @for (cat of categories(); track cat.categoryId) {
+          <a [routerLink]="['/books']" [queryParams]="{ categoryId: cat.categoryId }" class="category-card">
+            <i class="category-icon bi {{ getCategoryIcon(cat.name || cat.categoryName || '') }}"></i>
+            <h3 class="category-name">{{ cat.name || cat.categoryName }}</h3>
+            @if (cat.description) {
+              <p class="category-desc">{{ cat.description }}</p>
+            }
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Books Section -->
+  <section id="featured-section" class="section featured-section">
+    <div class="section-container">
+      <div class="section-header">
+        <div>
+          <span class="badge-accent"><i class="bi bi-star-fill text-warning ms-1"></i> مختاراتنا لك</span>
+          <h2 class="section-title">الكتب المميزة</h2>
+          <p class="section-desc">مجموعة منتقاة من أهم وأشهر الكتب المتاحة للاستعارة</p>
+        </div>
+        <a routerLink="/books" class="view-all-link">المزيد &larr;</a>
+      </div>
+
+      <div class="books-grid">
+        @for (book of featuredBooks(); track book.bookId) {
+          <div class="book-card">
+            <div class="book-cover-wrapper">
+              <img [src]="getCoverUrl(book.coverImage)" [alt]="book.title" class="book-cover" (error)="onImgError($event)"/>
+              <span class="availability-badge" [class.available]="book.availableCopies > 0" [class.unavailable]="book.availableCopies <= 0">
+                {{ book.availableCopies > 0 ? (book.availableCopies + ' نسخ متاحة') : 'غير متوفر' }}
+              </span>
+            </div>
+            <div class="book-info">
+              <span class="book-category">{{ book.categoryName || 'عام' }}</span>
+              <h3 class="book-title">{{ book.title }}</h3>
+              <p class="book-meta">دار النشر: {{ book.publisherName || 'غير محدد' }}</p>
+              <div class="book-actions">
+                <a [routerLink]="['/books', book.bookId]" class="btn-details">عرض التفاصيل</a>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- New Arrivals Section -->
+  <section class="section new-arrivals-section">
+    <div class="section-container">
+      <div class="section-header">
+        <div>
+          <span class="badge-accent"><i class="bi bi-sparkles text-primary ms-1"></i> أحدث ما وصل</span>
+          <h2 class="section-title">وصل حديثاً للمكتبة</h2>
+          <p class="section-desc">آخر الكتب المضافة للرفوف الرقمية</p>
+        </div>
+        <a routerLink="/books" class="view-all-link">عرض الكل &larr;</a>
+      </div>
+
+      <div class="books-grid">
+        @for (book of newArrivals(); track book.bookId) {
+          <div class="book-card">
+            <div class="book-cover-wrapper">
+              <img [src]="getCoverUrl(book.coverImage)" [alt]="book.title" class="book-cover" (error)="onImgError($event)"/>
+              @if (book.publicationYear) {
+                <span class="year-badge">{{ book.publicationYear }}</span>
+              }
+            </div>
+            <div class="book-info">
+              <span class="book-category">{{ book.categoryName || 'عام' }}</span>
+              <h3 class="book-title">{{ book.title }}</h3>
+              <div class="stock-status">
+                <span class="dot" [class.dot-green]="book.availableCopies > 0" [class.dot-red]="book.availableCopies <= 0"></span>
+                <span>{{ book.availableCopies > 0 ? 'متاح للاستعارة' : 'معار بالكامل' }}</span>
+              </div>
+              <div class="book-actions">
+                <a [routerLink]="['/books', book.bookId]" class="btn-details">التفاصيل والاستعارة</a>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Books Section -->
+  @if (popularBooks().length > 0) {
+    <section class="section popular-section">
+      <div class="section-container">
+        <div class="section-header">
+          <div>
+            <span class="badge-accent"><i class="bi bi-fire text-danger ms-1"></i> الأعلى طلباً</span>
+            <h2 class="section-title">الكتب الأكثر استعارة</h2>
+            <p class="section-desc">الكتب التي يفضلها رواد مكتبة مدارك</p>
+          </div>
+        </div>
+
+        <div class="popular-grid">
+          @for (pop of popularBooks(); track pop.bookId) {
+            <a [routerLink]="['/books', pop.bookId]" class="popular-item">
+              <img [src]="getCoverUrl(pop.coverImage)" [alt]="pop.title" class="popular-thumb" (error)="onImgError($event)"/>
+              <div class="popular-info">
+                <h4 class="popular-title">{{ pop.title }}</h4>
+                <span class="popular-count">استُعير {{ pop.borrowingCount }} مرة</span>
+              </div>
+            </a>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- Browse by Authors & Publishers -->
+  <section class="section browse-more-section">
+    <div class="section-container">
+      <div class="browse-columns">
+        <!-- Authors -->
+        <div class="browse-col">
+          <h3 class="browse-col-title"><i class="bi bi-pen ms-1"></i> تصفح حسب المؤلف</h3>
+          <div class="tags-cloud">
+            @for (author of authors(); track author.authorId) {
+              <a [routerLink]="['/books']" [queryParams]="{ authorId: author.authorId }" class="tag-pill">
+                {{ author.name || author.authorName }}
+              </a>
+            }
+          </div>
+        </div>
+
+        <!-- Publishers -->
+        <div class="browse-col">
+          <h3 class="browse-col-title"><i class="bi bi-building ms-1"></i> تصفح حسب دار النشر</h3>
+          <div class="tags-cloud">
+            @for (pub of publishers(); track pub.publisherId) {
+              <a [routerLink]="['/books']" [queryParams]="{ publisherId: pub.publisherId }" class="tag-pill">
+                {{ pub.name || pub.publisherName }}
+              </a>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>

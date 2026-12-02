@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using LibraryProject.Core.Models;
 using Microsoft.EntityFrameworkCore;
@@ -35,8 +35,12 @@ public partial class AppDbContext : DbContext
     public virtual DbSet<Role> Roles { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseOracle("Data Source=localhost:1521/XEPDB1;User Id=Library_Project;Password=12345678;");
+    {
+        // Connection string is read from appsettings.json → ConnectionStrings:DBConnectionString
+        // Only configure here if not already configured (e.g., during EF scaffolding)
+        if (!optionsBuilder.IsConfigured)
+            optionsBuilder.UseOracle("Name=ConnectionStrings:DBConnectionString");
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

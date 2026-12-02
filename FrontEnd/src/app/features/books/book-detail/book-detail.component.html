@@ -1,0 +1,246 @@
+<div class="book-detail-page" dir="rtl">
+
+  <!-- Breadcrumb / Back button -->
+  <div class="page-nav">
+    <a routerLink="/books" class="btn-back">
+      <i class="bi bi-arrow-right ms-1"></i>
+      <span>العودة إلى قائمة الكتب</span>
+    </a>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>جارٍ تحميل بيانات الكتاب...</p>
+    </div>
+  }
+
+  @if (!loading() && book(); as b) {
+    <div class="book-detail-card">
+      <div class="book-detail-grid">
+
+        <!-- Right Column: Cover & Quick Actions -->
+        <div class="detail-sidebar">
+          <div class="cover-wrapper">
+            <img [src]="getCoverUrl(b.coverImage)" [alt]="b.title" class="book-cover-large" (error)="onImgError($event)"/>
+            @if (b.isFeatured) {
+              <span class="badge-featured">
+                <i class="bi bi-star-fill text-warning ms-1"></i> كتاب مميز
+              </span>
+            }
+          </div>
+
+          <!-- Stock Status Box -->
+          <div class="stock-box">
+            <div class="stock-row">
+              <span class="stock-label">النسخ المتوفرة حالياً:</span>
+              <span class="stock-value" [class.text-green]="b.availableCopies > 0" [class.text-red]="b.availableCopies <= 0">
+                {{ b.availableCopies }} من {{ b.totalCopies }}
+              </span>
+            </div>
+            <div class="stock-progress">
+              <div
+                class="stock-bar"
+                [style.width.%]="(b.availableCopies / (b.totalCopies || 1)) * 100"
+                [class.bar-green]="b.availableCopies > 0"
+                [class.bar-red]="b.availableCopies <= 0"
+              ></div>
+            </div>
+            <p class="stock-hint">
+              {{ b.availableCopies > 0 ? 'الكتاب متاح للاستعارة الفورية للأعضاء' : 'جميع النسخ معارة حالياً من قبل أعضاء آخرين' }}
+            </p>
+          </div>
+
+          <!-- Borrow Request Action (Requirement: Prevent borrowing when no copies available) -->
+          <div class="borrow-action-box">
+            <button
+              (click)="openBorrowModal()"
+              [disabled]="b.availableCopies <= 0"
+              class="btn-borrow"
+              [class.btn-borrow-disabled]="b.availableCopies <= 0"
+            >
+              @if (b.availableCopies > 0) {
+                <span>طلب استعارة الكتاب</span>
+                <i class="bi bi-journal-arrow-up ms-1"></i>
+              } @else {
+                <span>غير متوفر للإعارة</span>
+                <i class="bi bi-x-circle ms-1"></i>
+              }
+            </button>
+
+            @if (b.availableCopies <= 0) {
+              <span class="unavailable-warning">
+                <i class="bi bi-exclamation-triangle-fill ms-1"></i>
+                لا يمكنك تقديم طلب استعارة لعدم وجود نسخ متاحة في المكتبة حالياً.
+              </span>
+            }
+          </div>
+
+          <!-- Active Borrowing Rules Preview -->
+          @if (activeRule(); as rule) {
+            <div class="rules-card">
+              <h4 class="rules-title">
+                <i class="bi bi-shield-check ms-1"></i>
+                شروط وقواعد الإعارة المطبقة
+              </h4>
+              <ul class="rules-list">
+                <li>المدة القصوى للاستعارة: <strong>{{ rule.maxBorrowDays }} يوماً</strong></li>
+                <li>الحد الأقصى للكتب لكل عضو: <strong>{{ rule.maxBooksPerMember }} كتب</strong></li>
+                <li>غرامة التأخير اليومية: <strong>{{ rule.finePerDay }} د.أ / يوم</strong></li>
+              </ul>
+            </div>
+          }
+        </div>
+
+        <!-- Left Column: Book Full Details -->
+        <div class="detail-main">
+          <div class="category-badge">{{ b.categoryName || 'عام' }}</div>
+          <h1 class="book-main-title">{{ b.title }}</h1>
+
+          <!-- Authors -->
+          <div class="authors-box">
+            <span class="meta-label">المؤلف:</span>
+            @if (b.authors && b.authors.length > 0) {
+              <div class="authors-list">
+                @for (author of b.authors; track author.authorId) {
+                  <span class="author-tag">
+                    <i class="bi bi-pen ms-1"></i> {{ author.name }}
+                  </span>
+                }
+              </div>
+            } @else {
+              <span class="text-muted">غير محدد</span>
+            }
+          </div>
+
+          <!-- Metadata Grid -->
+          <div class="meta-details-grid">
+            <div class="meta-detail-item">
+              <span class="item-label">دار النشر</span>
+              <span class="item-value">
+                <i class="bi bi-building ms-1"></i> {{ b.publisherName || 'غير محدد' }}
+              </span>
+            </div>
+
+            <div class="meta-detail-item">
+              <span class="item-label">سنة النشر</span>
+              <span class="item-value">
+                <i class="bi bi-calendar-event ms-1"></i> {{ b.publicationYear || 'غير محدد' }}
+              </span>
+            </div>
+
+            <div class="meta-detail-item">
+              <span class="item-label">الرقم الدولي (ISBN)</span>
+              <span class="item-value">
+                <i class="bi bi-upc-scan ms-1"></i> {{ b.isbn || 'غير مسجل' }}
+              </span>
+            </div>
+
+            <div class="meta-detail-item">
+              <span class="item-label">التصنيف</span>
+              <span class="item-value">
+                <i class="bi bi-tag ms-1"></i> {{ b.categoryName || 'عام' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="description-section">
+            <h3 class="section-heading">نبذة عن الكتاب</h3>
+            @if (b.description) {
+              <p class="description-text">{{ b.description }}</p>
+            } @else {
+              <p class="text-muted">لا يوجد وصف مسجل لهذا الكتاب في النظام.</p>
+            }
+          </div>
+
+          <!-- Author Biography if available -->
+          @if (b.authors && b.authors.length > 0 && b.authors[0].biography) {
+            <div class="author-bio-section">
+              <h3 class="section-heading">عن المؤلف ({{ b.authors[0].name }})</h3>
+              <p class="description-text">{{ b.authors[0].biography }}</p>
+            </div>
+          }
+        </div>
+
+      </div>
+    </div>
+  }
+
+  <!-- Borrow Request Modal -->
+  @if (showBorrowModal()) {
+    <div class="modal-overlay" (click)="closeBorrowModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3 class="modal-title">تأكيد طلب استعارة الكتاب</h3>
+          <button (click)="closeBorrowModal()" class="btn-close-modal">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        @if (book(); as b) {
+        <div class="modal-body">
+          <!-- Book Summary -->
+          <div class="modal-book-summary">
+            <img [src]="getCoverUrl(b.coverImage)" [alt]="b.title" class="summary-thumb" (error)="onImgError($event)"/>
+            <div>
+              <h4 class="summary-title">{{ b.title }}</h4>
+              <p class="summary-meta">الرقم المعياري: {{ b.isbn }}</p>
+            </div>
+          </div>
+
+          <!-- Dates Calculation Box -->
+          <div class="borrow-dates-box">
+            <div class="date-row">
+              <span class="date-label">تاريخ تقديم الطلب (اليوم):</span>
+              <span class="date-value">{{ today | date:'yyyy/MM/dd' }}</span>
+            </div>
+
+            <div class="date-row highlight-row">
+              <span class="date-label">تاريخ الإرجاع المتوقع:</span>
+              <span class="date-value text-accent font-bold">
+                {{ expectedReturnDate() | date:'yyyy/MM/dd' }}
+                <span class="return-days">({{ activeRule()?.maxBorrowDays || 14 }} يوماً من الموافقة)</span>
+              </span>
+            </div>
+
+            <div class="date-row">
+              <span class="date-label">غرامة التأخير عند التخلف:</span>
+              <span class="date-value text-red">{{ activeRule()?.finePerDay || 1 }} د.أ لكل يوم تأخير</span>
+            </div>
+          </div>
+
+          <!-- Notes input -->
+          <div class="form-group">
+            <label class="form-label">ملاحظات إضافية للمسؤول (اختياري):</label>
+            <textarea
+              [(ngModel)]="borrowNotes"
+              class="form-textarea"
+              rows="3"
+              placeholder="أي تفاصيل أو ملاحظات تود إرفاقها مع طلب الاستعارة..."
+            ></textarea>
+          </div>
+
+          <p class="modal-notice">
+            <i class="bi bi-info-circle ms-1"></i>
+            سيتم إرسال الطلب إلى مسؤولي المكتبة للمراجعة والاعتماد. يمكنك متابعة حالة طلبك من صفحة "استعاراتي".
+          </p>
+        </div>
+        }
+
+        <div class="modal-footer">
+          <button (click)="closeBorrowModal()" class="btn-cancel" [disabled]="submittingBorrow()">إلغاء</button>
+          <button (click)="confirmBorrowRequest()" class="btn-confirm" [disabled]="submittingBorrow()">
+            @if (submittingBorrow()) {
+              <span>جارٍ تقديم الطلب...</span>
+            } @else {
+              <span>تأكيد طلب الاستعارة</span>
+              <i class="bi bi-check2 ms-1"></i>
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>
